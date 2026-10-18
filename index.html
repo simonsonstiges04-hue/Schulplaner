@@ -273,6 +273,14 @@ code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px;font-siz
 .ttmini div{display:flex;gap:4px;flex-wrap:wrap}
 .ttmini span{padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--c) 22%,transparent);font-size:12px}
 
+/* Abhaken-Animation */
+.ck.pop{animation:ckpop .32s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ckpop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.row.just .ti{display:inline-block;max-width:100%;vertical-align:top;text-decoration:none;color:var(--dim);background:linear-gradient(var(--mut),var(--mut)) left 55%/100% 1.5px no-repeat;animation:strike .35s ease-out}
+@keyframes strike{from{background-size:0 1.5px}to{background-size:100% 1.5px}}
+.row.just .me::after{content:"Nochmal tippen = rückgängig";color:var(--acc);font-size:12px}
+.row.gone{animation:rowout .38s ease-in forwards}
+@keyframes rowout{to{opacity:0;transform:translateX(30px)}}
 #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:30;max-width:calc(100% - 32px);
   padding:12px 18px;border-radius:18px;background:rgba(40,40,48,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
   border:1px solid rgba(255,255,255,.12);font-size:14px;transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:0 10px 30px rgba(0,0,0,.5)}
@@ -345,7 +353,7 @@ main.calfix .chip{height:30px;font-size:13px;padding:0 11px}
 <script>
 'use strict';
 const APP_URL = 'https://simonsonstiges04-hue.github.io/Schulplaner/';
-const VERSION = '2.2';
+const VERSION = '2.3';
 
 /* =================== Hilfsfunktionen =================== */
 const $ = (s, el = document) => el.querySelector(s);
@@ -514,7 +522,7 @@ function archiveOld() {
 let data = migrate(LS.get('sp_data', null));
 let cfg = Object.assign({ url: '', token: '', name: 'Simon', hidden: {}, calNames: {}, lastSync: 0, notified: {}, pulled: false }, LS.get('sp_cfg', {}));
 let cal = Object.assign({ calendars: [], events: {}, loaded: {}, scanAt: 0, scanFrom: '', scanTo: '' }, LS.get('sp_cal', {}));
-const ui = { tab: LS.get('sp_tab', 'today'), month: today().slice(0, 7), sel: today(), calMode: LS.get('sp_calmode', 'month'), week: null,
+const ui = { tab: LS.get('sp_tab', 'today'), month: today().slice(0, 7), sel: today(), calMode: LS.get('sp_calmode', 'month') === 'week' ? 'week' : 'month', week: null,
   taskSeg: 'open', subj: '', statWeek: null, showPast: false, showLater: false };
 
 const saveCfg = () => LS.set('sp_cfg', cfg);
@@ -864,7 +872,7 @@ function remindLabel(it) {
   return (d === today() ? '' : relDay(d) + ' ') + t;
 }
 function itemRow(it, showDay) {
-  return `<div class="row ${it.done ? 'done' : ''}" data-act="edit" data-id="${it.id}">${ckHTML(it)}
+  return `<div class="row ${it.done ? 'done' : ''} ${justDone[it.id] ? 'just' : ''}" data-act="edit" data-id="${it.id}" data-row="${it.id}">${ckHTML(it)}
     <div class="mid"><div class="ti">${esc(it.title)}</div><div class="me">${itemMeta(it, showDay)}</div></div></div>`;
 }
 function entryRow(e) {
@@ -917,7 +925,10 @@ function examRow(x) {
     <div class="mid"><div class="ti">${esc(x.title)}</div><div class="cd" style="margin-top:1px">${WDL[d.getDay()]} · ${countdown(x.date)}${p.total ? ` · ${Math.round(p.pct * 100)} %` : ''}</div></div>
     <div class="dim" style="width:18px">${ic('r')}</div></button>`;
 }
-const openItems = () => data.items.filter(i => !i.done && i.type !== 'event');
+/* gerade abgehakte Aufgaben bleiben ein paar Sekunden sichtbar (durchgestrichen), damit man sich verklicken darf */
+const justDone = {};
+const shownOpen = i => !i.done || !!justDone[i.id];
+const openItems = () => data.items.filter(i => shownOpen(i) && i.type !== 'event');
 const lessonLabel = l => `${l.p + 1}.${l.n > 1 ? '–' + (l.p + l.n) + '.' : ''} Stunde`;
 
 /* =================== Ansicht: Heute =================== */
@@ -1025,10 +1036,9 @@ function calNav(label, sub, act, todayAct) {
     <button class="ibtn" data-act="${act}" data-n="-1" aria-label="Zurück">${ic('l')}</button><button class="ibtn" data-act="${act}" data-n="1" aria-label="Weiter">${ic('r')}</button></div>`;
 }
 function viewCal() {
-  let html = `<div class="seg" style="margin-bottom:10px">${[['month', 'Monat'], ['week', 'Woche'], ['list', 'Liste']].map(([k, n]) =>
+  let html = `<div class="seg" style="margin-bottom:10px">${[['month', 'Monat'], ['week', 'Woche']].map(([k, n]) =>
     `<button class="${ui.calMode === k ? 'on' : ''}" data-act="calmode" data-m="${k}">${n}</button>`).join('')}</div>`;
   html += chipsHTML();
-  if (ui.calMode === 'list') return html + viewList();
   if (ui.calMode === 'week') return html + viewWeek();
   return html + viewMonth();
 }
@@ -1112,19 +1122,12 @@ function viewWeek() {
   return `<div class="calbox wkm ${ui.panelUp ? 'up' : ''}"><div class="card gcard">${calNav(`KW ${isoWeek(ws)}`, `${pday(ws).getDate()}. ${MONS[pday(ws).getMonth()]} – ${pday(de).getDate()}. ${MONS[pday(de).getMonth()]} ${pday(de).getFullYear()}`, 'wk', 'wtoday')}
     <div class="wk big" style="grid-template-rows:${rows}">${g}</div></div>${dayPanel(ui.sel, ui.sel <= de ? we : '')}</div>`;
 }
-function viewList() {
-  const t = today(); let body = '';
-  for (let d = 0; d < 60; d++) {
-    const day = shift(t, d), e = entriesFor(day);
-    if (e.length) body += `<div class="grp">${d < 2 ? relDay(day) + ' · ' : ''}${longDay(day)}</div><div class="card" style="padding:4px 16px">${e.map(entryRow).join('')}</div>`;
-  }
-  return body || '<div class="empty">Keine Einträge in den nächsten Wochen</div>';
-}
+
 
 /* =================== Ansicht: Aufgaben =================== */
 function viewTasks() {
   const t = today();
-  let list = data.items.filter(i => ui.taskSeg === 'open' ? !i.done : i.done);
+  let list = data.items.filter(i => ui.taskSeg === 'open' ? shownOpen(i) : i.done);
   if (ui.subj) list = list.filter(i => i.subject === ui.subj);
   const used = [...new Set(data.items.filter(i => ui.taskSeg === 'open' ? !i.done : i.done).map(i => i.subject).filter(Boolean))];
   let html = `<div class="seg" style="margin-bottom:12px"><button class="${ui.taskSeg === 'open' ? 'on' : ''}" data-act="seg" data-s="open">Offen (${data.items.filter(i => !i.done).length})</button>
@@ -1141,8 +1144,9 @@ function viewTasks() {
   const groups = [['Überfällig', i => i.due && i.due < t, 'late'], ['Heute', i => i.due === t], ['Morgen', i => i.due === shift(t, 1)],
     ['Diese Woche', i => i.due > shift(t, 1) && i.due <= we], ['Später', i => i.due > we], ['Ohne Datum', i => !i.due]];
   list.sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || (a.time || '').localeCompare(b.time || ''));
+  const placed = new Set();
   groups.forEach(([n, f, cls]) => {
-    const g = list.filter(f);
+    const g = list.filter(i => !placed.has(i.id) && f(i)); g.forEach(i => placed.add(i.id));
     if (g.length) html += `<div class="grp ${cls || ''}">${n} · ${g.length}</div><div class="card" style="padding:4px 16px">${g.map(i => itemRow(i, n === 'Diese Woche' || n === 'Später' || n === 'Überfällig')).join('')}</div>`;
   });
   return html;
@@ -1224,7 +1228,7 @@ function render() {
     learn: ['Lernen', 'Schularbeiten, Tests & Matura'], stats: ['Statistik', 'Dein Fortschritt'] };
   const [ti, su] = titles[ui.tab] || titles.today;
   $('#ttl').textContent = ti; $('#sub').textContent = su;
-  const fixed = ui.tab === 'cal' && ui.calMode !== 'list';
+  const fixed = ui.tab === 'cal';
   document.documentElement.style.setProperty('--hdr', $('header').offsetHeight + 'px');
   $('#view').classList.toggle('calfix', fixed); document.body.classList.toggle('fixed', fixed);
   $('#view').innerHTML = ({ today: viewToday, cal: viewCal, tasks: viewTasks, learn: viewLearn, stats: viewStats })[ui.tab]();
@@ -1561,7 +1565,16 @@ const ACT = {
   add: d => editItem(null, d.d || (ui.tab === 'cal' && ui.calMode === 'month' && ui.sel > today() ? ui.sel : null)),
   edit: d => editItem(d.id),
   toggle: d => { const it = data.items.find(i => i.id === d.id); if (!it) return; it.done = !it.done; it.doneAt = it.done ? today() : null;
-    if (it.done) toast('Erledigt ✓'); commit(); },
+    clearTimeout(justDone[it.id]); delete justDone[it.id];
+    if (it.done) {
+      haptic(12);
+      justDone[it.id] = setTimeout(() => {
+        document.querySelectorAll(`[data-row="${it.id}"]`).forEach(r => r.classList.add('gone'));
+        setTimeout(() => { delete justDone[it.id]; render(); redrawSheet(); }, 380);
+      }, 3500);
+    }
+    commit();
+    const ck = document.querySelector(`[data-row="${it.id}"] .ck`); if (ck && it.done) ck.classList.add('pop'); },
   dtype: d => { readItemForm(); draft.type = d.t; redrawSheet(); },
   dsub: d => { readItemForm(); setDraftSubject(d.id); redrawSheet(); },
   qdue: d => { readItemForm(); draft.due = d.d; draft.dueAuto = false; redrawSheet(); },
