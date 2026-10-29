@@ -359,7 +359,7 @@ main.calfix .chip{height:30px;font-size:13px;padding:0 11px}
 <script>
 'use strict';
 const APP_URL = 'https://simonsonstiges04-hue.github.io/Schulplaner/';
-const VERSION = '3.0';
+const VERSION = '3.0.1';
 
 /* =================== Hilfsfunktionen =================== */
 const $ = (s, el = document) => el.querySelector(s);
@@ -500,6 +500,27 @@ function migrate(d) {
   d.items = d.items || []; d.exams = d.exams || []; d.subjects = d.subjects || freshData().subjects;
   d.tt = d.tt || freshData().tt; d.kinds = d.kinds || {}; d.dismissed = d.dismissed || {};
   d.settings = Object.assign(freshData().settings, d.settings || {});
+  return repair(d);
+}
+/* Kaputte Einträge reparieren statt löschen: falsche Typen geradebiegen, damit keine Ansicht abstürzt */
+function repair(d) {
+  const day = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+  if (!Array.isArray(d.items)) d.items = Object.values(d.items || {});
+  if (!Array.isArray(d.exams)) d.exams = Object.values(d.exams || {});
+  if (!Array.isArray(d.subjects) || !d.subjects.length) d.subjects = freshData().subjects;
+  d.subjects = d.subjects.filter(s => s && s.id).map(s => Object.assign({ name: String(s.id), color: ACC }, s, { name: String(s.name || s.id) }));
+  d.items = d.items.filter(i => i && typeof i === 'object').map(i => Object.assign(i, {
+    id: i.id || uid(), title: String(i.title ?? ''), due: day(i.due), doneAt: i.done ? (day(i.doneAt) || day(i.due) || null) : null,
+    subject: typeof i.subject === 'string' ? i.subject : '', notes: typeof i.notes === 'string' ? i.notes : '',
+    time: typeof i.time === 'string' ? i.time : '', remindAt: typeof i.remindAt === 'string' && i.remindAt.length >= 16 ? i.remindAt : null }));
+  d.exams = d.exams.filter(x => x && typeof x === 'object').map(x => Object.assign(x, {
+    id: x.id || uid(), title: String(x.title ?? 'Prüfung'), subject: typeof x.subject === 'string' ? x.subject : '',
+    date: day(x.date) || today(), topics: (Array.isArray(x.topics) ? x.topics : Object.values(x.topics || {})).filter(t => t && typeof t === 'object').map(t => Object.assign(t, { id: t.id || uid(), text: String(t.text ?? '') })) }));
+  const A = d.arch; ['subj', 'weeks', 'months'].forEach(k => { if (!A[k] || typeof A[k] !== 'object') A[k] = {}; });
+  ['n', 'onTime', 'withDue'].forEach(k => { A[k] = Number(A[k]) || 0; });
+  if (!d.tt || !d.tt.times || !d.tt.days) d.tt = freshData().tt;
+  if (!d.kinds || typeof d.kinds !== 'object') d.kinds = {};
+  if (!d.dismissed || typeof d.dismissed !== 'object') d.dismissed = {};
   return d;
 }
 
@@ -1224,8 +1245,22 @@ function viewStats() {
 const TABS = [['today', 'Heute', 'home'], ['cal', 'Kalender', 'cal'], ['school', 'Schule', 'school']];
 const SCHOOL_SEGS = [['tasks', 'Aufgaben'], ['exams', 'Prüfungen'], ['stats', 'Fortschritt']];
 function viewSchool() {
+  if (!SCHOOL_SEGS.some(([k]) => k === ui.sseg)) ui.sseg = 'tasks';
   return `<div class="seg" style="margin-bottom:14px">${SCHOOL_SEGS.map(([k, n]) => `<button class="${ui.sseg === k ? 'on' : ''}" data-act="sseg" data-s="${k}">${n}</button>`).join('')}</div>`
-    + ({ tasks: viewTasks, exams: viewLearn, stats: viewStats })[ui.sseg]();
+    + safeView({ tasks: viewTasks, exams: viewLearn, stats: viewStats }[ui.sseg]);
+}
+/* Fehler in einer Ansicht abfangen und anzeigen statt einen schwarzen Bildschirm zu hinterlassen */
+let lastErr = '';
+function safeView(fn) {
+  try { return fn(); }
+  catch (e) {
+    lastErr = (e && e.message || String(e)) + ' · ' + ((e && e.stack || '').split('\n')[1] || '').trim();
+    try { console.error(e); } catch (x) {}
+    return `<div class="card" style="border-color:rgba(248,113,113,.4)"><b>Hier ist etwas schiefgelaufen</b>
+      <div class="muted small" style="margin:6px 0 12px">Deine Daten sind sicher. Schick mir bitte einen Screenshot von dieser Meldung:</div>
+      <code style="display:block;white-space:pre-wrap;word-break:break-all;padding:8px">${esc(VERSION + ' · ' + lastErr)}</code>
+      <div class="btns"><button class="btn" data-act="tab" data-tab="today">Zu „Heute“</button><button class="btn" data-act="hardreload">Neu laden</button></div></div>`;
+  }
 }
 function render() {
   const t = today();
@@ -1234,13 +1269,14 @@ function render() {
   const open = data.items.filter(i => !i.done && i.type !== 'event').length, nx = data.exams.filter(x => x.date >= t).length;
   const titles = { today: [greet, `${longDay(t)} · KW ${isoWeek(t)}`], cal: ['Kalender', sync],
     school: ['Schule', `${open} HÜ offen · ${nx} Prüfungen`] };
-  const [ti, su] = titles[ui.tab] || titles.today;
+  if (!titles[ui.tab]) ui.tab = 'today';
+  const [ti, su] = titles[ui.tab];
   $('#ttl').textContent = ti; $('#sub').textContent = su;
   const fixed = ui.tab === 'cal';
   document.documentElement.style.setProperty('--hdr', $('header').offsetHeight + 'px');
   $('#view').classList.toggle('calfix', fixed); document.body.classList.toggle('fixed', fixed);
-  $('#view').innerHTML = ({ today: viewToday, cal: viewCal, school: viewSchool })[ui.tab]();
   $('#nav').innerHTML = TABS.map(([k, n, i]) => `<button class="${ui.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}">${ic(i)}<span>${n}</span></button>`).join('');
+  $('#view').innerHTML = safeView({ today: viewToday, cal: viewCal, school: viewSchool }[ui.tab]);
 }
 
 /* =================== Sheets =================== */
@@ -1661,6 +1697,7 @@ function toast(msg) {
   clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2800);
 }
 const ACT = {
+  hardreload: () => { try { localStorage.removeItem('sp_cal'); } catch (e) {} location.reload(); },
   sseg: d => { ui.sseg = d.s; LS.set('sp_sseg', d.s); render(); window.scrollTo(0, 0); },
   search: () => openSearch(),
   sq: d => { sq = d.q; const i = $('#sQ'); if (i) i.value = sq; $('#sRes').innerHTML = searchResults(sq); },
@@ -1903,7 +1940,7 @@ $('#fab').innerHTML = ic('plus');
 if (!TABS.some(([k]) => k === ui.tab)) ui.tab = 'today';
 if (!connected()) archiveOld();
 window.addEventListener('resize', () => { if (document.body.classList.contains('fixed')) document.documentElement.style.setProperty('--hdr', $('header').offsetHeight + 'px'); });
-render();
+try { render(); } catch (e) { console.error(e); }
 if (window.__linked) toast('Verbunden ✓ Lade deinen Kalender …');
 if (new URLSearchParams(location.search).has('neu')) { try { history.replaceState(null, '', location.pathname); } catch (e) {} setTimeout(() => editItem(null), 300); }
 if (connected()) fullSync(false).then(refreshPush);
