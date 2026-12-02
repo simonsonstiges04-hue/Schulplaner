@@ -29,8 +29,8 @@ function setup() {
   const n = CalendarApp.getAllCalendars().length;
   // einmal ins Internet, damit die Berechtigung für Benachrichtigungen abgefragt wird
   try { UrlFetchApp.fetch('https://www.google.com/generate_204', { muteHttpExceptions: true }); } catch (err) {}
-  Logger.log('✅ Fertig. ' + n + ' Kalender gefunden.');
-  Logger.log('🔑 Dein Token (in der App eintragen): ' + props.getProperty('TOKEN'));
+  Logger.log('Fertig. ' + n + ' Kalender gefunden.');
+  Logger.log('Dein Token (in der App eintragen): ' + props.getProperty('TOKEN'));
 }
 
 /** Falls du den Token vergessen hast: diese Funktion ausführen und ins Protokoll schauen. */
@@ -40,7 +40,7 @@ function showToken() {
 
 /** Test-Benachrichtigung an alle Geräte, auf denen Benachrichtigungen aktiviert sind. */
 function testPush() {
-  Logger.log(JSON.stringify(notify_([{ id: 'test|' + Date.now(), title: '✅ Schulplaner-Test', body: 'Benachrichtigungen funktionieren.' }])));
+  Logger.log(JSON.stringify(notify_([{ id: 'test|' + Date.now(), title: 'Schulplaner-Test', body: 'Benachrichtigungen funktionieren.' }])));
 }
 
 /* ============ Web-Schnittstelle ============ */
@@ -69,7 +69,7 @@ function handle_(p) {
       case 'pushsub':  return json_(Object.assign({ ok: true }, savePushSub_(p)));
       case 'pushoff':  return json_(Object.assign({ ok: true }, removePushSub_(p.dev)));
       case 'pending':  return json_({ ok: true, items: pending_() });
-      case 'testpush': return json_(Object.assign({ ok: true }, notify_([{ id: 'test|' + Date.now(), title: '✅ Schulplaner-Test', body: 'Benachrichtigungen funktionieren.' }])));
+      case 'testpush': return json_(Object.assign({ ok: true }, notify_([{ id: 'test|' + Date.now(), title: 'Schulplaner-Test', body: 'Benachrichtigungen funktionieren.' }])));
       default:         return json_({ ok: false, error: 'Unbekannte Aktion' });
     }
   } catch (err) {
@@ -232,10 +232,8 @@ function checkReminders() {
     const key = it.id + '|' + it.remindAt;
     if (sent[key] || it.remindAt > now) return;
     if (it.remindAt < shiftDay_(todayStr, -1)) { sent[key] = todayStr; return; }
-    const kind = it.type === 'event' ? '📌 ' : '📚 ';
-    out.push({ id: key, title: kind + subj(it.subject) + it.title,
-      body: (it.type === 'event' ? '' : 'Fällig ') + dayLabel_(it.due, todayStr) + (it.time ? ', ' + it.time + ' Uhr' : '') +
-        (it.notes ? ' · ' + String(it.notes).split('\n')[0].slice(0, 80) : '') });
+    out.push({ id: key, title: (subjects[it.subject] || (it.type === 'event' ? 'Termin' : 'Hausübung')),
+      body: it.title + ' · ' + (it.type === 'event' ? '' : 'fällig ') + dayLabel_(it.due, todayStr).toLowerCase() + (it.time ? ', ' + it.time + ' Uhr' : '') });
     sent[key] = todayStr;
   });
 
@@ -248,9 +246,9 @@ function checkReminders() {
     const exams = (data.exams || []).filter(x => x.date > todayStr && x.date <= shiftDay_(todayStr, 3));
     if (due.length || exams.length) {
       const lines = due.map(it => subj(it.subject) + it.title + (it.due < todayStr ? ' (überfällig)' : ''))
-        .concat(exams.map(x => '📖 ' + x.title + ' ' + dayLabel_(x.date, todayStr)));
+        .concat(exams.map(x => x.title + ' ' + dayLabel_(x.date, todayStr)));
       out.push({ id: 'digest|' + todayStr,
-        title: due.length ? '🗓️ Bis morgen: ' + due.length + ' HÜ offen' : '📖 Prüfung bald',
+        title: due.length ? 'Bis morgen: ' + due.length + ' HÜ offen' : 'Prüfung bald',
         body: lines.slice(0, 6).join(' · ') });
     }
     sent['digest'] = todayStr;

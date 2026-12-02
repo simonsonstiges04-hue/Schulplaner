@@ -13,7 +13,7 @@
 <style>
 :root{
   --bg:#000; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.09); --line:rgba(255,255,255,.08);
-  --txt:#f4f4f6; --mut:#9b9ba5; --dim:#62626c; --acc:#8b9cff; --acc-ink:#0b0b18;
+  --txt:#f4f4f6; --mut:#9b9ba5; --dim:#62626c; --acc:#f4f4f6; --acc-ink:#0a0a0a;
   --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; --free:#86efac; --r:22px;
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
   color-scheme:dark;
@@ -29,7 +29,7 @@ svg:not([width]){width:20px;height:20px;flex:none}
 .grp svg{width:16px;height:16px}
 .banner svg{width:24px;height:24px}
 .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.bg i{position:absolute;width:75vw;height:75vw;border-radius:50%;filter:blur(90px)}
+.bg i{display:none;position:absolute;width:75vw;height:75vw;border-radius:50%;filter:blur(90px)}
 .bg i:nth-child(1){background:#3b3fd8;top:-30vw;right:-30vw;opacity:.3}
 .bg i:nth-child(2){background:#0f6f86;bottom:-10vw;left:-35vw;opacity:.18}
 
@@ -56,7 +56,7 @@ main{position:relative;z-index:1;padding:2px 16px calc(170px + env(safe-area-ins
 .card h3 .rm{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500;color:var(--mut);font-size:13px}
 .muted{color:var(--mut)} .dim{color:var(--dim)} .small{font-size:13px}
 .empty{color:var(--mut);text-align:center;padding:18px 8px;font-size:14px}
-.banner{display:flex;gap:12px;align-items:center;border-color:rgba(139,156,255,.35);background:rgba(139,156,255,.1);width:100%}
+.banner{display:flex;gap:12px;align-items:center;width:100%}
 .banner b{display:block} .banner .muted{font-size:13px}
 
 /* Ebenen-Chips */
@@ -104,7 +104,8 @@ main{position:relative;z-index:1;padding:2px 16px calc(170px + env(safe-area-ins
 .hero .s{font-size:24px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
 .hero .s i{width:12px;height:12px;border-radius:4px;flex:none}
 .hero .m{font-size:14px;color:var(--mut)}
-.nowbar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}
+.more{display:block;width:100%;padding:12px 0 8px;text-align:center;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+.nowbar{height:3px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}
 .nowbar i{display:block;height:100%;border-radius:2px;background:var(--acc)}
 .les{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line);width:100%}
 .les:first-of-type,.hero+.les{border-top:0}
@@ -206,7 +207,7 @@ nav button{flex:1;height:54px;border-radius:22px;display:flex;flex-direction:col
 nav button svg{width:22px;height:22px}
 nav button.on{color:#fff;background:rgba(255,255,255,.1)}
 #fab{position:fixed;right:18px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:11;width:58px;height:58px;border-radius:21px;background:var(--acc);color:var(--acc-ink);
-  display:grid;place-items:center;box-shadow:0 10px 30px rgba(139,156,255,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+  display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.55)}
 #fab svg{width:26px;height:26px;stroke-width:2.4}
 
 /* Bottom-Sheet */
@@ -238,8 +239,24 @@ textarea.in{height:auto;min-height:96px;padding:12px 14px;resize:vertical;line-h
 .sj{flex:none;height:36px;padding:0 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;gap:7px;font-size:14px}
 .sj i{width:9px;height:9px;border-radius:50%}
 .sj.on{background:var(--card2);border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.pf{width:100%;height:48px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid var(--line);padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pf .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pf .v.none{color:var(--dim)} .pf svg{width:18px;height:18px;color:var(--mut)}
+.mnav{display:flex;align-items:center;gap:8px;margin:4px 0 8px} .mnav b{flex:1;text-align:center;font-size:16px}
+.mnav .ibtn{width:38px;height:38px}
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px}
+.mcal .wh{text-align:center;font-size:12px;color:var(--dim);padding:4px 0}
+.mcal button{height:44px;border-radius:12px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
+.mcal button.o{color:var(--dim)} .mcal button.t{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.mcal button.on{background:var(--acc);color:var(--acc-ink);font-weight:700}
+.wheel{display:flex;gap:10px;justify-content:center;align-items:center;position:relative;height:220px;margin:6px 0 14px}
+.wheel::before{content:"";position:absolute;left:50%;top:88px;height:44px;width:190px;margin-left:-95px;border-radius:12px;background:rgba(255,255,255,.08);pointer-events:none}
+.wheel .col{width:84px;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;padding:88px 0;scrollbar-width:none;position:relative;overscroll-behavior:contain}
+.wheel .col::-webkit-scrollbar{display:none}
+.wheel .col div{height:44px;line-height:44px;text-align:center;font-size:22px;color:var(--dim);scroll-snap-align:center;font-variant-numeric:tabular-nums}
+.wheel .col div.sel{color:var(--txt);font-weight:600}
+.wheel .sep{font-size:24px;font-weight:600;position:relative}
 .qd{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 14px}
-.qd button{height:32px;padding:0 12px;border-radius:16px;background:rgba(139,156,255,.12);border:1px solid rgba(139,156,255,.3);font-size:13px;color:#c7cfff}
+.qd button{height:34px;padding:0 13px;border-radius:17px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13px;color:var(--txt)}
 .qd button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
 .set{border-top:1px solid var(--line);padding:16px 0}
 .set:first-of-type{border-top:0}
@@ -293,8 +310,8 @@ code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px;font-siz
 #toast.show{transform:translate(-50%,0)}
 /* Startseite: Abschnitte */
 .sec{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:700;margin:6px 4px 10px;letter-spacing:-.01em}
-.sec svg{width:20px;height:20px;color:var(--acc)}
-.sec.p svg{color:#c084fc}
+.sec svg{width:20px;height:20px;color:var(--mut)}
+.sec.p svg{color:var(--mut)}
 .sec + .card{margin-top:0}
 .sec.gap{margin-top:22px}
 .sub2{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 2px}
@@ -359,7 +376,7 @@ main.calfix .chip{height:30px;font-size:13px;padding:0 11px}
 <script>
 'use strict';
 const APP_URL = 'https://simonsonstiges04-hue.github.io/Schulplaner/';
-const VERSION = '3.0.1';
+const VERSION = '3.1.0';
 
 /* =================== Hilfsfunktionen =================== */
 const $ = (s, el = document) => el.querySelector(s);
@@ -424,12 +441,13 @@ const IC = {
   sun: 'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8z',
   school: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6',
   dl: 'M12 3v12M7 10l5 5 5-5M5 21h14',
-  search: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-4.2-4.2'
+  search: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-4.2-4.2',
+  clock: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3 2'
 };
 const ic = (n, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]}"/></svg>`;
 
 /* =================== Fächer & Stundenplan =================== */
-const ACC = '#8b9cff', SCHOOL_C = '#ff9f43', FREE_C = '#4ade80';
+const ACC = '#f4f4f6', SCHOOL_C = '#ff9f43', FREE_C = '#4ade80';
 const SUBJ_COLORS = ['#22d3ee','#f472b6','#facc15','#4ade80','#fb923c','#a78bfa','#2dd4bf','#f87171','#94a3b8','#e879f9','#a3e635','#38bdf8','#818cf8','#c084fc','#d6d3d1'];
 const SUBJECTS_DEF = [
   { id: 'M', name: 'Mathe', color: '#22d3ee' },
@@ -550,7 +568,7 @@ function archiveOld() {
 let data = migrate(LS.get('sp_data', null));
 let cfg = Object.assign({ url: '', token: '', name: 'Simon', hidden: {}, calNames: {}, lastSync: 0, notified: {}, pulled: false }, LS.get('sp_cfg', {}));
 let cal = Object.assign({ calendars: [], events: {}, loaded: {}, scanAt: 0, scanFrom: '', scanTo: '' }, LS.get('sp_cal', {}));
-const OLD_TABS = { tasks: 'tasks', learn: 'exams', stats: 'stats' };
+const OLD_TABS = { tasks: 'tasks', learn: 'exams' };
 const ui = { tab: OLD_TABS[LS.get('sp_tab', 'today')] ? 'school' : LS.get('sp_tab', 'today'), sseg: OLD_TABS[LS.get('sp_tab', '')] || LS.get('sp_sseg', 'tasks'), showDone: false, month: today().slice(0, 7), sel: today(), calMode: LS.get('sp_calmode', 'month') === 'week' ? 'week' : 'month', week: null,
   taskSeg: 'open', subj: '', statWeek: null, showPast: false, showLater: false };
 
@@ -962,12 +980,15 @@ const lessonLabel = l => `${l.p + 1}.${l.n > 1 ? '–' + (l.p + l.n) + '.' : ''}
 
 /* =================== Ansicht: Heute =================== */
 function lessonRow(l, state) {
-  const hw = hwFor(l.day, l.s), ex = examFor(l.day, l.s), s = subjOf(l.s) || { name: l.code, color: '#94a3b8' };
+  const ex = examFor(l.day, l.s), s = subjOf(l.s) || { name: l.code, color: '#94a3b8' };
   const extra = (l.code !== l.s && l.s === 'SP') ? ` (${l.code})` : '';
+  let bar = '';
+  if (state === 'now') { const m = mins(hmNow()), pct = Math.max(0, Math.min(1, (m - mins(l.start)) / (mins(l.end) - mins(l.start))));
+    bar = `<div class="nowbar"><i style="width:${Math.round(pct * 100)}%"></i></div>`; }
   return `<button class="les ${state || ''}" data-act="lesson" data-d="${l.day}" data-p="${l.p}">
     <div class="tm"><b>${l.start}</b>${l.p + 1}.</div><div class="bar" style="background:${s.color}"></div>
-    <div class="mid"><div class="ti">${esc(s.name)}${extra}</div><div class="me">${[l.room, l.t].filter(Boolean).map(esc).join(' · ')}</div></div>
-    ${ex ? '<span class="badge x">Prüfung</span>' : ''}${hw.length ? `<span class="badge">${hw.length} HÜ</span>` : ''}</button>`;
+    <div class="mid"><div class="ti">${esc(s.name)}${extra}</div><div class="me">${[l.room, l.t].filter(Boolean).map(esc).join(' · ')}</div>${bar}</div>
+    ${ex ? '<span class="badge x">Prüfung</span>' : ''}</button>`;
 }
 function planDay() {
   const t = today(), les = lessonsFor(t);
@@ -979,21 +1000,8 @@ function planCard() {
   const t = today(), m = mins(hmNow()), les = lessonsFor(t);
   const after = !les.length || m >= mins(les[les.length - 1].end);
   if (!after) {
-    const cur = les.find(l => mins(l.start) <= m && m < mins(l.end)), nxt = les.find(l => mins(l.start) > m);
-    let hero = '';
-    if (cur) {
-      const s = subjOf(cur.s) || { name: cur.code, color: '#999' }, left = mins(cur.end) - m, pct = (m - mins(cur.start)) / (mins(cur.end) - mins(cur.start));
-      hero = `<div class="hero"><div class="k">Jetzt · ${lessonLabel(cur)}</div><div class="s"><i style="background:${s.color}"></i>${esc(s.name)}</div>
-        <div class="m">${[cur.room, cur.t].filter(Boolean).map(esc).join(' · ')} · noch <b style="color:var(--txt)">${left} min</b>${nxt ? ` · danach ${esc(subjName(nxt.s))}` : ' · dann Schluss'}</div>
-        <div class="nowbar"><i style="width:${Math.round(pct * 100)}%"></i></div></div>`;
-    } else if (nxt && m < mins(les[0].start)) {
-      hero = `<div class="hero"><div class="k">Heute · ${les.length} Stunden</div><div class="s">${esc(subjName(nxt.s))} um ${nxt.start}</div>
-        <div class="m">Schluss um ${les[les.length - 1].end}</div></div>`;
-    } else if (nxt) {
-      hero = `<div class="hero"><div class="k">Pause</div><div class="s"><i style="background:${subjColor(nxt.s)}"></i>${esc(subjName(nxt.s))} um ${nxt.start}</div>
-        <div class="m">${[nxt.room, nxt.t].filter(Boolean).map(esc).join(' · ')} · in ${mins(nxt.start) - m} min</div></div>`;
-    }
-    return `<div class="card"><h3>Stundenplan <span class="rm">${les[0].start}–${les[les.length - 1].end}</span></h3>${hero}
+    const cur = les.find(l => mins(l.start) <= m && m < mins(l.end));
+    return `<div class="card"><h3>Heute <span class="rm">${les.length} Stunden · bis ${les[les.length - 1].end}</span></h3>
       ${les.map(l => lessonRow(l, mins(l.end) <= m ? 'past' : l === cur ? 'now' : '')).join('')}</div>`;
   }
   const d = nextSchoolDay(t), wd = pday(t).getDay(), fl = (wd > 0 && wd < 6) ? freeLabel(t) : null;
@@ -1003,14 +1011,22 @@ function planCard() {
   if (!d) return fl ? `<div class="card">${head}</div>` : '';
   const nl = lessonsFor(d);
   const title = diffDays(t, d) === 1 ? 'Morgen' : relDay(d);
-  return `<div class="card">${head}<h3>${esc(title)} · ${nl.length} Stunden <span class="rm">${nl[0].start}–${nl[nl.length - 1].end}</span></h3>
+  return `<div class="card">${head}<h3>${esc(title)} <span class="rm">${nl.length} Stunden · ${nl[0].start}–${nl[nl.length - 1].end}</span></h3>
     ${nl.map(l => lessonRow(l)).join('')}</div>`;
+}
+function openCard() {
+  const list = openItems().slice().sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || (a.time || '').localeCompare(b.time || ''));
+  if (!list.length) return `<div class="card empty" style="padding:14px">Nichts offen</div>`;
+  const N = 6, shown = list.slice(0, N), late = list.filter(i => i.due && i.due < today()).length;
+  return `<div class="card" style="padding-bottom:6px"><h3>Offen · ${list.length}${late ? `<span class="late small" style="text-transform:none;letter-spacing:0">${late} überfällig</span>` : ''}
+    <button class="r" data-act="tab" data-tab="school" data-s="tasks">Alle</button></h3>
+    ${shown.map(i => itemRow(i, true)).join('')}
+    ${list.length > N ? `<button class="more" data-act="tab" data-tab="school" data-s="tasks">+ ${list.length - N} weitere</button>` : ''}</div>`;
 }
 let installEvt = null;
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 function viewToday() {
   const t = today(), tm = shift(t, 1);
-  const open = openItems();
   let html = '';
   if (!connected()) html += `<button class="card banner" data-act="settings"><div style="color:var(--acc)">${ic('link')}</div>
     <div><b>Google Kalender verbinden</b><div class="muted">Bis dahin siehst du Beispieltermine. Tippe hier für die Einrichtung.</div></div></button>`;
@@ -1022,13 +1038,8 @@ function viewToday() {
 
   /* ---------- Schule ---------- */
   html += `<div class="sec">${ic('school')}Schule</div>`;
+  html += openCard();
   html += planCard();
-  // HÜs, die nicht schon im Stundenplan stehen (überfällig, ohne Fach, kein Unterricht an dem Tag)
-  const pd = planDay(), until = pd && pd > tm ? pd : tm;
-  const inPlan = i => data.settings.showTT && i.due === pd && lessonsFor(pd).some(l => l.s === i.subject);
-  const rest = open.filter(i => i.due && i.due <= until && !inPlan(i)).sort((a, b) => a.due.localeCompare(b.due));
-  if (rest.length) html += `<div class="card"><h3>${rest.every(i => i.due < t) ? 'Überfällig' : 'Noch offen'} <button class="r" data-act="tab" data-tab="school" data-s="tasks">Alle</button></h3>
-    ${rest.map(i => itemRow(i, true)).join('')}</div>`;
   // Prüfungen (14 Tage) und Schultermine (7 Tage)
   const rows = [], seen = new Set();
   for (let i = 0; i <= 14; i++) {
@@ -1156,7 +1167,7 @@ function viewWeek() {
 function viewTasks() {
   const t = today(), list = data.items.filter(shownOpen);
   let html = '';
-  if (!list.length) html += `<div class="card empty">Keine offenen Aufgaben 🎉<br><span class="small">Mit + legst du eine neue HÜ an.</span></div>`;
+  if (!list.length) html += `<div class="card empty">Keine offenen Aufgaben<br><span class="small">Mit + legst du eine neue HÜ an.</span></div>`;
   const wd = pday(t).getDay(), weekend = wd === 6 || wd === 0, we = shift(weekStart(weekend ? shift(t, 2) : t), 6);
   const groups = [['Überfällig', i => i.due && i.due < t, 'late'], ['Heute', i => i.due === t], ['Morgen', i => i.due === shift(t, 1)],
     [weekend ? 'Nächste Woche' : 'Diese Woche', i => i.due > shift(t, 1) && i.due <= we], ['Später', i => i.due > we], ['Ohne Datum', i => !i.due]];
@@ -1170,7 +1181,7 @@ function viewTasks() {
   if (done.length) {
     html += `<button class="grp" data-act="showdone" style="display:flex;gap:6px;align-items:center;margin-top:20px">Erledigt · ${done.length} <span style="width:16px;transform:rotate(${ui.showDone ? 90 : 0}deg)">${ic('r')}</span></button>`;
     if (ui.showDone) html += `<div class="card" style="padding:4px 16px">${done.map(i => itemRow(i, true)).join('')}</div>
-      <div class="muted small" style="padding:0 6px">Erledigtes verschwindet 7 Tage nach dem Fälligkeitsdatum und zählt dann nur noch im Fortschritt.</div>`;
+      <div class="muted small" style="padding:0 6px">Erledigtes verschwindet 7 Tage nach dem Fälligkeitsdatum.</div>`;
   }
   return html;
 }
@@ -1194,60 +1205,13 @@ function viewLearn() {
   return html;
 }
 
-/* =================== Ansicht: Statistik =================== */
-function barChart(vals, labels, hi, sel, act) {
-  const n = vals.length, max = Math.max(4, ...vals), W = 340, H = 140, bw = Math.min(26, (W - 40) / n - 6), gap = (W - 30 - bw * n) / Math.max(1, n - 1);
-  const step = max <= 6 ? 2 : max <= 12 ? 4 : max <= 30 ? 10 : 20, top = Math.ceil(max / step) * step;
-  let svg = `<svg viewBox="0 0 ${W} ${H + 22}" width="100%" role="img">`;
-  for (let v = 0; v <= top; v += step) { const y = H - (v / top) * (H - 10);
-    svg += `<line x1="26" x2="${W}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,${v ? .06 : .14})"/><text x="18" y="${y + 4}" text-anchor="end" fill="#62626c" font-size="11">${v}</text>`; }
-  vals.forEach((c, i) => {
-    const x = 30 + i * (bw + gap), h = (c / top) * (H - 10), y = H - h, cur = i === hi;
-    if (h > 0) svg += `<path d="M${x} ${H}V${y + Math.min(4, h)}a4 4 0 0 1 4-4h${bw - 8}a4 4 0 0 1 4 4V${H}z" fill="${cur ? ACC : 'rgba(139,156,255,.45)'}" ${sel === i ? 'stroke="#fff" stroke-width="1.5"' : ''}/>`;
-    if (act) svg += `<rect class="wbar" data-act="${act}" data-i="${i}" x="${x - gap / 2}" y="0" width="${bw + gap}" height="${H + 22}" fill="transparent"/>`;
-    svg += `<text x="${x + bw / 2}" y="${H + 16}" text-anchor="middle" fill="${cur ? '#f4f4f6' : '#62626c'}" font-size="11">${labels[i]}</text>`;
-    if ((cur || sel === i) && c) svg += `<text x="${x + bw / 2}" y="${y - 6}" text-anchor="middle" fill="#f4f4f6" font-size="12" font-weight="600">${c}</text>`;
-  });
-  return svg + '</svg>';
-}
-function viewStats() {
-  const t = today(), A = data.arch, hw = data.items.filter(i => i.type !== 'event');
-  const done = hw.filter(i => i.done), open = hw.filter(i => !i.done);
-  const withDue = done.filter(i => i.due && i.doneAt), onTime = withDue.filter(i => i.doneAt <= i.due).length + A.onTime, wd = withDue.length + A.withDue;
-  const ws = weekStart(t);
-  const inWeek = s => done.filter(i => i.doneAt && weekStart(i.doneAt) === s).length + (A.weeks[s] || 0);
-  const inMonth = m => done.filter(i => (i.doneAt || '').slice(0, 7) === m).length + (A.months[m] || 0);
-  const topics = data.exams.reduce((s, x) => s + (x.topics || []).filter(y => y.done).length, 0);
-  // Schuljahr: September bis Juli
-  const y0 = Number(t.slice(5, 7)) >= 8 ? Number(t.slice(0, 4)) : Number(t.slice(0, 4)) - 1;
-  const months = []; for (let k = 0; k < 11; k++) { const d = new Date(y0, 8 + k, 1); months.push(ymd(d).slice(0, 7)); }
-  const yearDone = months.reduce((s, m) => s + inMonth(m), 0);
-  let html = `<div class="kpis">
-    <div class="kpi"><div class="v">${inWeek(ws)}</div><div class="l">diese Woche erledigt</div></div>
-    <div class="kpi"><div class="v">${yearDone}</div><div class="l">dieses Schuljahr</div></div>
-    <div class="kpi"><div class="v">${wd ? Math.round(onTime / wd * 100) + '%' : '–'}</div><div class="l">pünktlich erledigt</div></div>
-    <div class="kpi"><div class="v">${topics}</div><div class="l">Lernpunkte abgehakt</div></div></div>`;
-  const weeks = []; for (let k = 7; k >= 0; k--) { const s = shift(ws, -7 * k); weeks.push({ s, e: shift(s, 6), n: inWeek(s) }); }
-  const sw = ui.statWeek != null ? weeks[ui.statWeek] : null;
-  html += `<div class="card"><h3>Erledigte HÜs pro Woche</h3>${barChart(weeks.map(w => w.n), weeks.map((w, i) => i === 7 ? 'jetzt' : 'KW' + isoWeek(w.s)), 7, ui.statWeek, 'sweek')}
-    <div class="chart-note">${sw ? `KW ${isoWeek(sw.s)} (${pday(sw.s).getDate()}.${pday(sw.s).getMonth() + 1}. – ${pday(sw.e).getDate()}.${pday(sw.e).getMonth() + 1}.): <b>${sw.n}</b> erledigt` : 'Tippe auf eine Woche für Details'}</div></div>`;
-  const mi = months.indexOf(t.slice(0, 7));
-  if (yearDone) html += `<div class="card"><h3>Schuljahr ${y0}/${String(y0 + 1).slice(2)}</h3>${barChart(months.map(inMonth), months.map(m => MONS[Number(m.slice(5)) - 1].replace('.', '').slice(0, 3)), mi)}</div>`;
-  const per = data.subjects.map(s => ({ s, d: hw.filter(i => i.subject === s.id && i.done).length + (A.subj[s.id] || 0), o: hw.filter(i => i.subject === s.id && !i.done).length }))
-    .filter(x => x.d + x.o).sort((a, b) => (b.d + b.o) - (a.d + a.o));
-  if (per.length) html += `<div class="card"><h3>Nach Fach</h3>${per.map(x => `<div class="hb"><div class="top"><span class="tag"><i style="background:${x.s.color}"></i>${esc(x.s.name)}</span>
-    <span>${x.d} erledigt${x.o ? ` · ${x.o} offen` : ''}</span></div>
-    <div class="prog"><i style="width:${x.d / (x.d + x.o) * 100}%;background:${x.s.color}"></i></div></div>`).join('')}</div>`;
-  return html;
-}
-
 /* =================== Rendering =================== */
 const TABS = [['today', 'Heute', 'home'], ['cal', 'Kalender', 'cal'], ['school', 'Schule', 'school']];
-const SCHOOL_SEGS = [['tasks', 'Aufgaben'], ['exams', 'Prüfungen'], ['stats', 'Fortschritt']];
+const SCHOOL_SEGS = [['tasks', 'Aufgaben'], ['exams', 'Prüfungen']];
 function viewSchool() {
   if (!SCHOOL_SEGS.some(([k]) => k === ui.sseg)) ui.sseg = 'tasks';
   return `<div class="seg" style="margin-bottom:14px">${SCHOOL_SEGS.map(([k, n]) => `<button class="${ui.sseg === k ? 'on' : ''}" data-act="sseg" data-s="${k}">${n}</button>`).join('')}</div>`
-    + safeView({ tasks: viewTasks, exams: viewLearn, stats: viewStats }[ui.sseg]);
+    + safeView({ tasks: viewTasks, exams: viewLearn }[ui.sseg]);
 }
 /* Fehler in einer Ansicht abfangen und anzeigen statt einen schwarzen Bildschirm zu hinterlassen */
 let lastErr = '';
@@ -1282,7 +1246,7 @@ function render() {
 /* =================== Sheets =================== */
 let sheetFn = null, sheetOpen = false;
 function openSheet(fn) {
-  sheetFn = fn; redrawSheet(true);
+  pk = null; sheetFn = fn; redrawSheet(true);
   $('#sw').classList.add('open');
   if (!sheetOpen) { sheetOpen = true; try { history.pushState({ s: 1 }, ''); } catch (e) {} }
 }
@@ -1291,8 +1255,10 @@ function redrawSheet(first) {
   const sh = $('#sheet'), st = sh.scrollTop;
   sh.innerHTML = '<div class="grab"></div>' + sheetFn();
   sh.scrollTop = first ? 0 : st;
+  if (pk) initWheels();
 }
 function closeSheet(fromPop) {
+  pk = null;
   $('#sw').classList.remove('open'); sheetFn = null;
   if (sheetOpen) { sheetOpen = false; if (!fromPop) try { history.back(); } catch (e) {} }
 }
@@ -1303,7 +1269,7 @@ window.addEventListener('popstate', () => { if (sheetOpen) closeSheet(true); });
   sh.addEventListener('touchstart', e => {
     if (!sheetOpen || e.touches.length !== 1) { y0 = null; return; }
     const onHead = !!e.target.closest('.grab,.sh');
-    if (!onHead && (sh.scrollTop > 0 || e.target.closest('textarea,select,input[type=range]'))) { y0 = null; return; }
+    if (!onHead && (sh.scrollTop > 0 || e.target.closest('textarea,select,input[type=range],.wheel'))) { y0 = null; return; }
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; t0 = Date.now(); drag = false; fromTop = onHead;
   }, { passive: true });
   sh.addEventListener('touchmove', e => {
@@ -1353,7 +1319,60 @@ const subjChips = (cur, act, withNone) => `<div class="sjs">${withNone ? `<butto
   ${data.subjects.map(s => `<button class="sj ${cur === s.id ? 'on' : ''}" style="--c:${s.color}" data-act="${act}" data-id="${s.id}"><i style="background:${s.color}"></i>${esc(s.name)}</button>`).join('')}</div>`;
 
 const REM_OPTS = [['none', 'Keine'], ['d0', 'Am Tag'], ['d1', '1 Tag vorher'], ['d2', '2 Tage vorher'], ['d7', '1 Woche vorher'], ['h1', '1 Std. vor Uhrzeit'], ['date', 'Eigenes Datum']];
-const REM_TIMES = ['07:00', '13:30', '16:00', '18:00', '20:00'];
+const REM_TIMES = ['07:00', '16:00', '18:00'];
+/* ---- Eigene Datum-/Zeitauswahl (statt der Standard-Felder) ---- */
+let pk = null; // { f, kind: 'date'|'time', val, month, h, m }
+const PK_TITLE = { due: 'Fällig am', time: 'Uhrzeit', remDate: 'Erinnerung am', remTime: 'Erinnerung um', xDate: 'Datum' };
+const PK_PRESETS = { time: ['08:00', '12:00', '14:00', '16:00', '18:00'], remTime: REM_TIMES };
+const pfDate = v => v ? `${relDay(v)}${Math.abs(diffDays(today(), v)) <= 1 ? ' · ' + shortDay(v) : ''}` : '';
+const pickField = (f, kind, val, label, ph, clearable) => `<button class="pf" data-act="pick" data-f="${f}" data-k="${kind}" data-v="${esc(val || '')}">
+  <span class="v ${val ? '' : 'none'}">${val ? (kind === 'date' ? esc(pfDate(val)) : esc(val)) : esc(ph)}</span>${ic(kind === 'date' ? 'cal' : 'clock')}</button>`;
+function pickOpen(f, kind, val) {
+  const v = val || (kind === 'date' ? today() : (f === 'time' ? '08:00' : '16:00'));
+  pk = { f, kind, val: val || '', month: kind === 'date' ? v.slice(0, 7) : '', h: kind === 'time' ? v.slice(0, 2) : '', m: kind === 'time' ? v.slice(3, 5) : '' };
+}
+function pickApply(v) {
+  const f = pk.f; pk = null;
+  if (f === 'due') { draft.due = v; draft.dueAuto = false; }
+  else if (f === 'time') draft.time = v;
+  else if (f === 'remDate') draft.remindDate = v;
+  else if (f === 'remTime') draft.remindTime = v;
+  else if (f === 'xDate') xdraft.date = v;
+  redrawSheet();
+}
+function pickerSheet() {
+  const head = `<div class="sh"><button class="ibtn" data-act="pkback" aria-label="Zurück">${ic('l')}</button><h2>${PK_TITLE[pk.f] || 'Auswahl'}</h2></div>`;
+  if (pk.kind === 'date') {
+    const t = today(), [y, mo] = pk.month.split('-').map(Number), first = new Date(y, mo - 1, 1), off = (first.getDay() + 6) % 7, dim = new Date(y, mo, 0).getDate();
+    const cur = pk.val || '';
+    const nextMon = shift(weekStart(t), 7);
+    const quick = [['Heute', t], ['Morgen', shift(t, 1)], ['Übermorgen', shift(t, 2)], ['Nächste Woche', nextMon]];
+    let cells = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(w => `<div class="wh">${w}</div>`).join('') + '<div></div>'.repeat(off);
+    for (let d = 1; d <= dim; d++) { const ds = `${y}-${pad(mo)}-${pad(d)}`, wd = pday(ds).getDay();
+      cells += `<button class="${ds === cur ? 'on' : ''} ${ds === t ? 't' : ''} ${wd === 0 || wd === 6 ? 'o' : ''}" data-act="pkday" data-d="${ds}">${d}</button>`; }
+    return head + `<div class="qd" style="margin-top:0">${quick.map(([n, d]) => `<button class="${cur === d ? 'on' : ''}" data-act="pkday" data-d="${d}">${n}</button>`).join('')}</div>
+      <div class="mnav"><button class="ibtn" data-act="pkmonth" data-n="-1" aria-label="Vorheriger Monat">${ic('l')}</button><b>${MON[mo - 1]} ${y}</b>
+      <button class="ibtn" data-act="pkmonth" data-n="1" aria-label="Nächster Monat">${ic('r')}</button></div><div class="mcal">${cells}</div>`;
+  }
+  const presets = PK_PRESETS[pk.f] || [];
+  const col = (w, n, step) => `<div class="col" data-w="${w}">${Array.from({ length: Math.ceil(n / step) }, (_, i) => { const v = pad(i * step); return `<div data-act="pkcell" data-w="${w}" data-v="${v}" class="${pk[w] === v ? 'sel' : ''}">${v}</div>`; }).join('')}</div>`;
+  return head + `<div class="wheel">${col('h', 24, 1)}<span class="sep">:</span>${col('m', 60, 5)}</div>
+    ${presets.length ? `<div class="qd">${presets.map(t => `<button class="${pk.h + ':' + pk.m === t ? 'on' : ''}" data-act="pkpre" data-t="${t}">${t}</button>`).join('')}</div>` : ''}
+    <div class="btns">${pk.f === 'time' ? '<button class="btn" data-act="pkclear">Keine Uhrzeit</button>' : ''}<button class="btn pri" data-act="pkdone">Fertig</button></div>`;
+}
+function initWheels() {
+  if (!pk || pk.kind !== 'time') return;
+  document.querySelectorAll('#sheet .wheel .col').forEach(c => {
+    const w = c.dataset.w, step = w === 'h' ? 1 : 5, idx = Math.round(Number(pk[w]) / step);
+    c.scrollTop = idx * 44;
+    let tm;
+    c.addEventListener('scroll', () => {
+      const i = Math.max(0, Math.min(c.children.length - 1, Math.round(c.scrollTop / 44))), v = c.children[i].dataset.v;
+      if (pk && pk[w] !== v) { pk[w] = v; haptic(4); [...c.children].forEach((k, j) => k.classList.toggle('sel', j === i)); }
+    }, { passive: true });
+  });
+}
+
 /* ---- Aufgabe / privater Termin ---- */
 let draft = null;
 function editItem(id, day, subj, afterDay) {
@@ -1379,24 +1398,22 @@ function setDraftSubject(s) {
 function itemSheet() {
   const d = draft;
   const nl = d.type === 'hw' && d.subject ? nextLessons(d.subject, d.from || today(), 3) : [];
+  if (pk) return pickerSheet();
   return sheetHead(d.id ? 'Bearbeiten' : 'Neu', '') + `
   <div class="seg" style="margin-bottom:16px"><button class="${d.type === 'hw' ? 'on' : ''}" data-act="dtype" data-t="hw">Hausübung</button>
     <button class="${d.type === 'event' ? 'on' : ''}" data-act="dtype" data-t="event">Termin</button>
     ${d.id ? '' : '<button data-act="newexam">Prüfung</button>'}</div>
   <div class="f"><label>Titel</label><input class="in" id="fTitle" value="${esc(d.title)}" placeholder="${d.type === 'hw' ? 'z.B. S. 84, Nr. 3–7' : 'z.B. Nachhilfe'}" maxlength="120"></div>
   <div class="f"><label>Fach</label>${subjChips(d.subject, 'dsub', true)}</div>
-  <div class="two"><div class="f"><label>${d.type === 'hw' ? 'Fällig am' : 'Datum'}</label><input class="in" type="date" id="fDue" value="${d.due || ''}"></div>
-    <div class="f"><label>Uhrzeit (optional)</label><input class="in" type="time" id="fTime" value="${d.time || ''}"></div></div>
+  <div class="two"><div class="f"><label>${d.type === 'hw' ? 'Fällig am' : 'Datum'}</label>${pickField('due', 'date', d.due, '', 'Datum wählen')}</div>
+    <div class="f"><label>Uhrzeit (optional)</label>${pickField('time', 'time', d.time, '', 'Keine')}</div></div>
   ${nl.length ? `<div class="qd">${nl.map((l, i) => `<button class="${d.due === l.day ? 'on' : ''}" data-act="qdue" data-d="${l.day}">${i === 0 ? 'Nächste Stunde' : i === 1 ? 'Übernächste' : 'Danach'} · ${shortDay(l.day)}</button>`).join('')}</div>` : ''}
   ${remindFields(d)}
   <div class="f"><label>Notizen</label><textarea class="in" id="fNotes" placeholder="Details, Seitenzahlen, was zu beachten ist …">${esc(d.notes)}</textarea></div>
   <div class="btns">${d.id ? `<button class="btn danger" data-act="delitem">Löschen</button>` : ''}<button class="btn pri" data-act="saveitem">Speichern</button></div>`;
 }
 function readItemForm() {
-  const due = $('#fDue').value; if (due !== draft.due) draft.dueAuto = false;
-  draft.title = $('#fTitle').value.trim(); draft.due = due; draft.time = $('#fTime').value;
-  draft.notes = $('#fNotes').value;
-  const rt = $('#fRemTime'), rd = $('#fRemDate'); if (rt && rt.value) draft.remindTime = rt.value; if (rd) draft.remindDate = rd.value;
+  const ti = $('#fTitle'), no = $('#fNotes'); if (ti) draft.title = ti.value.trim(); if (no) draft.notes = no.value;
 }
 function remindFields(d) {
   const at = calcRemind(d);
@@ -1404,10 +1421,10 @@ function remindFields(d) {
     <div class="qd" style="margin:0">${REM_OPTS.filter(([v]) => v !== 'h1' || d.time || d.remindMode === 'h1').map(([v, n]) =>
       `<button class="${d.remindMode === v ? 'on' : ''}" data-act="rmode" data-m="${v}">${n}</button>`).join('')}</div></div>
   ${d.remindMode === 'none' || d.remindMode === 'h1' ? '' : `<div class="f">
-    ${d.remindMode === 'date' ? `<input class="in" type="date" id="fRemDate" value="${esc(d.remindDate || '')}" style="margin-bottom:8px">` : ''}
+    ${d.remindMode === 'date' ? `<div style="margin-bottom:8px">${pickField('remDate', 'date', d.remindDate, '', 'Datum wählen')}</div>` : ''}
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="qd" style="margin:0;flex:1">${REM_TIMES.map(t =>
       `<button class="${d.remindTime === t ? 'on' : ''}" data-act="rtime" data-t="${t}">${t}</button>`).join('')}</div>
-      <input class="in" type="time" id="fRemTime" value="${esc(d.remindTime || '16:00')}" style="width:118px;height:40px" aria-label="Eigene Uhrzeit"></div></div>`}`;
+      <div style="width:118px">${pickField('remTime', 'time', d.remindTime || '16:00', '', '16:00')}</div></div></div>`}`;
 }
 function calcRemind(d) {
   const tm = d.remindTime || '16:00';
@@ -1510,9 +1527,8 @@ function subjSheet() {
     <div class="muted small">${[teachers.length ? 'Lehrer: ' + teachers.join(', ') : '', rooms.length ? 'Raum: ' + rooms.join(', ') : ''].filter(Boolean).join(' · ')}</div>
     ${next ? `<div style="margin-top:10px">Nächste Stunde: <b>${relDay(next.day)}, ${next.start}</b></div>` : ''}</div>` : ''}
   ${exUp.length ? `<div class="grp">Prüfungen</div>${exUp.slice(0, 1).map(examCard).join('')}${exUp.length > 1 ? `<div class="card" style="padding:4px 16px">${exUp.slice(1).map(examRow).join('')}</div>` : ''}` : ''}
-  <div class="grp">Offene Hausübungen</div><div class="card" style="padding:4px 16px">${open.length ? open.map(i => itemRow(i, true)).join('') : '<div class="empty">Nichts offen ✨</div>'}</div>
+  <div class="grp">Offene Hausübungen</div><div class="card" style="padding:4px 16px">${open.length ? open.map(i => itemRow(i, true)).join('') : '<div class="empty">Nichts offen</div>'}</div>
   ${done.length ? `<div class="grp">Zuletzt erledigt</div><div class="card" style="padding:4px 16px">${done.map(i => itemRow(i, true)).join('')}</div>` : ''}
-  ${total > done.length ? `<div class="muted small" style="padding:0 6px 10px">Insgesamt ${total} HÜs in ${esc(s.name)} erledigt (ältere zählen nur noch in der Statistik).</div>` : ''}
   ${exPast.length ? `<div class="grp">Vergangene Prüfungen</div><div class="card" style="padding:4px 16px">${exPast.map(examRow).join('')}</div>` : ''}
   <button class="btn pri full" style="margin-top:8px" data-act="subjhw" data-id="${s.id}">${ic('plus')} HÜ in ${esc(s.name)} eintragen</button>`;
 }
@@ -1542,16 +1558,17 @@ function editExam(id) {
 }
 function examEditSheet() {
   const d = xdraft;
+  if (pk) return pickerSheet();
   return sheetHead(d.id ? 'Prüfung bearbeiten' : 'Neue Prüfung') + `
   <div class="f"><label>Fach</label>${subjChips(d.subject, 'xsub', true)}</div>
   <div class="f"><label>Bezeichnung</label><input class="in" id="xTitle" value="${esc(d.title)}" placeholder="z.B. 1. Schularbeit" maxlength="80"></div>
-  <div class="f"><label>Datum</label><input class="in" type="date" id="xDate" value="${d.date}" ${d.src ? 'disabled' : ''}></div>
+  <div class="f"><label>Datum</label>${d.src ? `<div class="pf" style="opacity:.5"><span class="v">${esc(pfDate(d.date))}</span>${ic('cal')}</div>` : pickField('xDate', 'date', d.date, '', 'Datum wählen')}</div>
   ${d.src ? '<div class="muted small" style="margin:-6px 4px 14px">Das Datum kommt aus deinem Kalender und wird automatisch aktualisiert.</div>' : ''}
   ${d.id ? '' : `<div class="f"><label>Stoff – jede Zeile ein Punkt (kannst du auch später machen)</label>
     <textarea class="in" id="xPaste" style="min-height:140px" placeholder="Quadratische Gleichungen\nLösungsformel\nSatz von Vieta\n…">${esc(d.paste)}</textarea></div>`}
   <div class="btns">${d.id ? `<button class="btn danger" data-act="delexam">${d.src ? 'Ausblenden' : 'Löschen'}</button>` : ''}<button class="btn pri" data-act="saveexam">Speichern</button></div>`;
 }
-function readExamForm() { xdraft.title = $('#xTitle').value.trim(); xdraft.date = $('#xDate').value; const p = $('#xPaste'); if (p) xdraft.paste = p.value; }
+function readExamForm() { const t = $('#xTitle'); if (t) xdraft.title = t.value.trim(); const p = $('#xPaste'); if (p) xdraft.paste = p.value; }
 const parseLines = s => s.split(/\r?\n/).map(l => l.replace(/^\s*([-•*–·]|\d+[.)])\s*/, '').trim()).filter(Boolean);
 
 let curExam = null;
@@ -1706,7 +1723,7 @@ const ACT = {
   showdone: () => { ui.showDone = !ui.showDone; render(); },
   tab: d => { if (d.s) { ui.sseg = d.s; LS.set('sp_sseg', d.s); } ui.tab = d.tab; LS.set('sp_tab', ui.tab); render(); window.scrollTo(0, 0); if (d.tab === 'cal') loadWindow(ui.month); },
   layer: d => { if (cfg.hidden[d.id]) delete cfg.hidden[d.id]; else cfg.hidden[d.id] = true; saveCfg(); render(); redrawSheet(); },
-  refresh: () => { toast('Aktualisiere …'); fullSync(true).then(() => { if (syncState === 'ok') toast('Aktuell ✓'); redrawSheet(); }); },
+  refresh: () => { toast('Aktualisiere …'); fullSync(true).then(() => { if (syncState === 'ok') toast('Aktuell'); redrawSheet(); }); },
   settings: () => openSheet(settingsSheet),
   close: () => closeSheet(),
   add: d => editItem(null, d.d || (ui.tab === 'cal' && ui.calMode === 'month' && ui.sel > today() ? ui.sel : null)),
@@ -1722,6 +1739,14 @@ const ACT = {
     }
     commit();
     const ck = document.querySelector(`[data-row="${it.id}"] .ck`); if (ck && it.done) ck.classList.add('pop'); },
+  pick: (d, el) => { if (draft && sheetFn === itemSheet) readItemForm(); else if (typeof xdraft !== 'undefined' && xdraft && sheetFn === examEditSheet) readExamForm(); pickOpen(d.f, d.k, d.v); redrawSheet(); },
+  pkback: () => { pk = null; redrawSheet(); },
+  pkday: d => pickApply(d.d),
+  pkmonth: d => { const [y, m] = pk.month.split('-').map(Number); const nd = new Date(y, m - 1 + Number(d.n), 1); pk.month = monthKey(nd); redrawSheet(); },
+  pkcell: (d, el) => { const c = el.parentElement; c.scrollTo({ top: [...c.children].indexOf(el) * 44, behavior: 'smooth' }); },
+  pkpre: d => { pk.h = d.t.slice(0, 2); pk.m = d.t.slice(3); redrawSheet(); },
+  pkdone: () => pickApply(pk.h + ':' + pk.m),
+  pkclear: () => pickApply(''),
   dtype: d => { readItemForm(); draft.type = d.t; redrawSheet(); },
   dsub: d => { readItemForm(); setDraftSubject(d.id); redrawSheet(); },
   qdue: d => { readItemForm(); draft.due = d.d; draft.dueAuto = false; redrawSheet(); },
@@ -1785,17 +1810,16 @@ const ACT = {
   seg: d => { ui.taskSeg = d.s; ui.subj = ''; render(); },
   fsub: d => { ui.subj = d.id; render(); },
   past: () => { ui.showPast = !ui.showPast; render(); },
-  sweek: d => { ui.statWeek = ui.statWeek === Number(d.i) ? null : Number(d.i); render(); },
   stgl: d => { data.settings[d.k] = !data.settings[d.k]; _freeCache.key = ''; commit(); if (d.k === 'autoSchool') syncExams(); },
   install: async () => { if (!installEvt) { toast('Im Chrome-Menü ⋮ → „App installieren“ wählen'); return; }
     installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; render(); redrawSheet(); },
-  pushon: async (d, el) => { el.disabled = true; try { await enablePush(); toast('Benachrichtigungen aktiv ✓'); } catch (e) { toast(e.message); }
+  pushon: async (d, el) => { el.disabled = true; try { await enablePush(); toast('Benachrichtigungen aktiv'); } catch (e) { toast(e.message); }
     render(); redrawSheet(); if (e_last) pushMsg(e_last, true); },
   pushoff: async () => { await disablePush(); toast('Benachrichtigungen aus'); render(); redrawSheet(); },
   pushnag: () => { cfg.pushNag = true; saveCfg(); render(); },
   pushtest: async () => { pushMsg('Sende …');
     try { const r = await api({ action: 'testpush' });
-      const ok = r.sent > 0; pushMsg(ok ? 'Gesendet ✓ – die Benachrichtigung sollte gleich kommen.' : 'Fehler beim Senden: ' + (r.codes || []).join(', '), !ok); }
+      const ok = r.sent > 0; pushMsg(ok ? 'Gesendet · – die Benachrichtigung sollte gleich kommen.' : 'Fehler beim Senden: ' + (r.codes || []).join(', '), !ok); }
     catch (e) { pushMsg(e.message === 'Unbekannte Aktion' ? 'Dein Google-Skript ist noch die alte Version – bitte aktualisieren.' : e.message, true); } },
   copylink: async () => { const s = setupLink();
     try { await navigator.clipboard.writeText(s); toast('Link kopiert – nur an dich selbst schicken'); }
@@ -1804,7 +1828,7 @@ const ACT = {
     cfg.url = $('#sUrl').value.trim(); cfg.token = $('#sTok').value.trim(); const st = $('#sStat');
     if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(cfg.url)) { st.className = 'status err'; st.textContent = 'Die URL sollte mit https://script.google.com/ beginnen'; return; }
     st.className = 'status'; st.textContent = 'Verbinde …';
-    try { await api({ action: 'ping' }); saveCfg(); st.className = 'status ok'; st.textContent = 'Verbunden ✓ Lade Kalender …';
+    try { await api({ action: 'ping' }); saveCfg(); st.className = 'status ok'; st.textContent = 'Verbunden · Lade Kalender …';
       cal = { calendars: [], events: {}, loaded: {}, scanAt: 0 }; saveCal(); await fullSync(true); redrawSheet(); toast('Google Kalender verbunden'); }
     catch (e) { st.className = 'status err'; st.textContent = e.message === 'Failed to fetch' ? 'Keine Verbindung – Internet und URL prüfen' : e.message; }
   },
@@ -1836,7 +1860,6 @@ document.addEventListener('change', e => {
   if (el.dataset.chg === 'sdef') { data.settings.defRemind = el.value; commit(); }
   if (el.dataset.chg === 'sdig') { data.settings.digestHour = el.value === '' ? null : Number(el.value); commit(); }
   if (el.dataset.chg === 'ttend') { data.settings.ttEnd = el.value; commit(); }
-  if ((el.id === 'fDue' || el.id === 'fTime' || el.id === 'fRemTime' || el.id === 'fRemDate') && draft) { readItemForm(); redrawSheet(); }
   if (el.dataset.chg === 'sdeft') { if (el.value) { data.settings.defRemindTime = el.value; commit(); } }
   if (el.dataset.cal) { const v = el.value.trim(); if (v) cfg.calNames[el.dataset.cal] = v; else delete cfg.calNames[el.dataset.cal]; saveCfg(); render(); }
   if (el.dataset.subj) { const s = subjOf(el.dataset.subj); if (s && el.value.trim()) { s.name = el.value.trim(); commit(); } }
@@ -1912,12 +1935,12 @@ async function refreshPush() {
 }
 
 /* =================== Erinnerungen, solange die App offen ist =================== */
-async function notify(msg) {
+async function notify(msg, title) {
   try {
     if (!window.Notification || Notification.permission !== 'granted') return;
     const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
-    if (reg) reg.showNotification('Schulplaner', { body: msg, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png' });
-    else new Notification('Schulplaner', { body: msg });
+    if (reg) reg.showNotification(title || 'Schulplaner', { body: msg, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png' });
+    else new Notification(title || 'Schulplaner', { body: msg });
   } catch (e) {}
 }
 function checkLocal() {
@@ -1926,8 +1949,9 @@ function checkLocal() {
     if (!it.remindAt || it.done || it.remindAt > n || it.remindAt.slice(0, 10) < shift(t, -1)) return;
     const k = it.id + '|' + it.remindAt; if (cfg.notified[k]) return;
     cfg.notified[k] = t; changed = true;
-    const msg = `${it.type === 'event' ? '📌' : '📚'} ${subjName(it.subject) ? subjName(it.subject) + ': ' : ''}${it.title} – ${relDay(it.due)}`;
-    toast(msg); notify(msg);
+    const ttl = subjName(it.subject) || (it.type === 'event' ? 'Termin' : 'Hausübung');
+    const msg = `${it.title} · ${it.type === 'event' ? '' : 'fällig '}${relDay(it.due).toLowerCase()}${it.time ? ', ' + it.time : ''}`;
+    toast(ttl + ': ' + msg); notify(msg, ttl);
     try { navigator.vibrate && navigator.vibrate([80, 60, 80]); } catch (e) {}
   });
   if (changed) { for (const k in cfg.notified) if (cfg.notified[k] < shift(t, -14)) delete cfg.notified[k]; saveCfg(); }
@@ -1941,7 +1965,7 @@ if (!TABS.some(([k]) => k === ui.tab)) ui.tab = 'today';
 if (!connected()) archiveOld();
 window.addEventListener('resize', () => { if (document.body.classList.contains('fixed')) document.documentElement.style.setProperty('--hdr', $('header').offsetHeight + 'px'); });
 try { render(); } catch (e) { console.error(e); }
-if (window.__linked) toast('Verbunden ✓ Lade deinen Kalender …');
+if (window.__linked) toast('Verbunden · Lade deinen Kalender …');
 if (new URLSearchParams(location.search).has('neu')) { try { history.replaceState(null, '', location.pathname); } catch (e) {} setTimeout(() => editItem(null), 300); }
 if (connected()) fullSync(false).then(refreshPush);
 setInterval(checkLocal, 30e3); setTimeout(checkLocal, 1500);
@@ -1954,7 +1978,7 @@ document.addEventListener('visibilitychange', () => {
   if (connected() && Date.now() - (cfg.lastSync || 0) > 5 * 60e3) fullSync(false);
 });
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; render(); });
-window.addEventListener('appinstalled', () => { installEvt = null; toast('App installiert 🎉'); render(); });
+window.addEventListener('appinstalled', () => { installEvt = null; toast('App installiert'); render(); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const hadCtrl = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').catch(() => {});
