@@ -116,6 +116,7 @@ main{position:relative;z-index:1;padding:2px 16px calc(170px + env(safe-area-ins
 .les .ti{font-weight:600}
 .les .me{font-size:13px;color:var(--mut);margin-top:1px}
 .les.past{opacity:.4}
+.les.c{padding:5px 0}.les.c .tm{width:40px}.les.c .bar{min-height:22px;width:3px}.les.c .ti{font-weight:500;font-size:15px}.les.c .rm2{font-size:12.5px;color:var(--mut);white-space:nowrap;flex:none}.les.c .nowbar{margin-top:4px}.les.c .badge{margin-left:6px;vertical-align:1px}
 .les.now .ti{color:var(--acc)}
 .freebox{display:flex;align-items:center;gap:14px}
 .freebox .ic{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:rgba(74,222,128,.12);color:var(--free);flex:none}
@@ -376,7 +377,7 @@ main.calfix .chip{height:30px;font-size:13px;padding:0 11px}
 <script>
 'use strict';
 const APP_URL = 'https://simonsonstiges04-hue.github.io/Schulplaner/';
-const VERSION = '3.2.0';
+const VERSION = '3.2.1';
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 
 /* =================== Hilfsfunktionen =================== */
@@ -906,22 +907,22 @@ async function fullSync(force) {
 function ckHTML(it) {
   return `<button class="ck ${it.done ? 'on' : ''}" style="--c:${subjColor(it.subject)}" data-act="toggle" data-id="${it.id}" aria-label="Erledigt">${ic('check')}</button>`;
 }
-function itemMeta(it, showDay) {
+function itemMeta(it, showDay, compact) {
   const parts = [];
   if (it.subject) parts.push(`<span class="tag"><i style="background:${subjColor(it.subject)}"></i>${esc(subjName(it.subject))}</span>`);
   if (it.type === 'event') parts.push('Termin');
   if (showDay && it.due) parts.push(`<span class="${!it.done && it.due < today() ? 'late' : ''}">${relDay(it.due)}${it.time ? ', ' + it.time : ''}</span>`);
-  if (it.remindAt && !it.done) parts.push(`<span class="tag">${ic('bell')}${remindLabel(it)}</span>`);
-  if (it.notes) parts.push(`<span class="tag">${ic('note')}</span>`);
+  if (!compact && it.remindAt && !it.done) parts.push(`<span class="tag">${ic('bell')}${remindLabel(it)}</span>`);
+  if (!compact && it.notes) parts.push(`<span class="tag">${ic('note')}</span>`);
   return parts.join('<span class="dim">·</span>');
 }
 function remindLabel(it) {
   const d = it.remindAt.slice(0, 10), t = it.remindAt.slice(11, 16);
   return (d === today() ? '' : relDay(d) + ' ') + t;
 }
-function itemRow(it, showDay) {
+function itemRow(it, showDay, compact) {
   return `<div class="row ${it.done ? 'done' : ''} ${justDone[it.id] ? 'just' : ''}" data-act="edit" data-id="${it.id}" data-row="${it.id}">${ckHTML(it)}
-    <div class="mid"><div class="ti">${esc(it.title)}</div><div class="me">${itemMeta(it, showDay)}</div></div></div>`;
+    <div class="mid"><div class="ti">${esc(it.title)}</div><div class="me">${itemMeta(it, showDay, compact)}</div></div></div>`;
 }
 function entryRow(e) {
   if (e.k === 'p') {
@@ -980,6 +981,17 @@ const openItems = () => data.items.filter(i => shownOpen(i) && i.type !== 'event
 const lessonLabel = l => `${l.p + 1}.${l.n > 1 ? '–' + (l.p + l.n) + '.' : ''} Stunde`;
 
 /* =================== Ansicht: Heute =================== */
+function lessonRowC(l, state) {
+  const ex = examFor(l.day, l.s), s = subjOf(l.s) || { name: l.code, color: '#94a3b8' };
+  const extra = (l.code !== l.s && l.s === 'SP') ? ` (${l.code})` : '';
+  let bar = '';
+  if (state === 'now') { const m = mins(hmNow()), pct = Math.max(0, Math.min(1, (m - mins(l.start)) / (mins(l.end) - mins(l.start))));
+    bar = `<div class="nowbar"><i style="width:${Math.round(pct * 100)}%"></i></div>`; }
+  return `<button class="les c ${state || ''}" data-act="lesson" data-d="${l.day}" data-p="${l.p}">
+    <div class="tm"><b>${l.start}</b></div><div class="bar" style="background:${s.color}"></div>
+    <div class="mid"><div class="ti">${esc(s.name)}${extra}${ex ? ' <span class="badge x">Prüfung</span>' : ''}</div>${bar}</div>
+    <div class="rm2">${[l.room, l.t].filter(Boolean).map(esc).join(' · ')}</div></button>`;
+}
 function lessonRow(l, state) {
   const ex = examFor(l.day, l.s), s = subjOf(l.s) || { name: l.code, color: '#94a3b8' };
   const extra = (l.code !== l.s && l.s === 'SP') ? ` (${l.code})` : '';
@@ -1003,7 +1015,7 @@ function planCard() {
   if (!after) {
     const cur = les.find(l => mins(l.start) <= m && m < mins(l.end));
     return `<div class="card"><h3>Heute <span class="rm">${les.length} Stunden · bis ${les[les.length - 1].end}</span></h3>
-      ${les.map(l => lessonRow(l, mins(l.end) <= m ? 'past' : l === cur ? 'now' : '')).join('')}</div>`;
+      ${les.map(l => lessonRowC(l, mins(l.end) <= m ? 'past' : l === cur ? 'now' : '')).join('')}</div>`;
   }
   const d = nextSchoolDay(t), wd = pday(t).getDay(), fl = (wd > 0 && wd < 6) ? freeLabel(t) : null;
   let head = '';
@@ -1013,15 +1025,15 @@ function planCard() {
   const nl = lessonsFor(d);
   const title = diffDays(t, d) === 1 ? 'Morgen' : relDay(d);
   return `<div class="card">${head}<h3>${esc(title)} <span class="rm">${nl.length} Stunden · ${nl[0].start}–${nl[nl.length - 1].end}</span></h3>
-    ${nl.map(l => lessonRow(l)).join('')}</div>`;
+    ${nl.map(l => lessonRowC(l)).join('')}</div>`;
 }
 function openCard() {
   const list = openItems().slice().sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || (a.time || '').localeCompare(b.time || ''));
   if (!list.length) return `<div class="card empty" style="padding:14px">Nichts offen</div>`;
-  const N = 6, shown = list.slice(0, N), late = list.filter(i => i.due && i.due < today()).length;
+  const N = 4, shown = list.slice(0, N), late = list.filter(i => i.due && i.due < today()).length;
   return `<div class="card" style="padding-bottom:6px"><h3>Offen · ${list.length}${late ? `<span class="late small" style="text-transform:none;letter-spacing:0">${late} überfällig</span>` : ''}
     <button class="r" data-act="tab" data-tab="school" data-s="tasks">Alle</button></h3>
-    ${shown.map(i => itemRow(i, true)).join('')}
+    ${shown.map(i => itemRow(i, true, true)).join('')}
     ${list.length > N ? `<button class="more" data-act="tab" data-tab="school" data-s="tasks">+ ${list.length - N} weitere</button>` : ''}</div>`;
 }
 let installEvt = null;
@@ -1044,25 +1056,12 @@ function viewToday() {
   html += `<div class="sec">${ic('school')}Schule</div>`;
   html += openCard();
   html += planCard();
-  // Prüfungen (14 Tage) und Schultermine (7 Tage)
-  const rows = [], seen = new Set();
-  for (let i = 0; i <= 14; i++) {
-    const d = shift(t, i);
-    entriesFor(d).forEach(e => {
-      if (e.k === 'x') { if (!seen.has(e.x.id)) { seen.add(e.x.id); rows.push(examRow(e.x)); } return; }
-      if (e.k !== 'g' || !(e.kind === 'school' || e.kind === 'exam') || i > 7) return;
-      const k = evKey(e.ev); if (seen.has(k)) return; seen.add(k);
-      rows.push(schoolRow(e.ev, d));
-    });
-  }
-  if (rows.length) html += `<div class="card" style="padding:12px 16px 4px"><h3>Prüfungen & Schultermine</h3>${rows.join('')}</div>`;
-
   /* ---------- Privat & Familie ---------- */
   const priv = d => entriesFor(d).filter(e => (e.k === 'p' && e.it.type === 'event') || (e.k === 'g' && (!e.kind || e.kind === 'hol')));
   const pt = priv(t), pm = priv(tm);
-  html += `<div class="sec p gap">${ic('home')}Privat & Familie</div>
-    <div class="card"><div class="sub2">Heute</div>${pt.length ? pt.map(entryRow).join('') : '<div class="empty" style="padding:10px">Nichts geplant</div>'}
-    <div class="sub2" style="margin-top:12px">Morgen · ${WDL[pday(tm).getDay()]}</div>${pm.length ? pm.map(entryRow).join('') : '<div class="empty" style="padding:10px">Nichts geplant</div>'}</div>`;
+  if (pt.length || pm.length) html += `<div class="sec p gap">${ic('home')}Privat & Familie</div>
+    <div class="card">${pt.length ? `<div class="sub2">Heute</div>${pt.map(entryRow).join('')}` : ''}
+    ${pm.length ? `<div class="sub2" style="${pt.length ? 'margin-top:12px' : ''}">Morgen · ${WDL[pday(tm).getDay()]}</div>${pm.map(entryRow).join('')}` : ''}</div>`;
   return html;
 }
 function schoolRow(ev, day) {
@@ -1201,6 +1200,10 @@ function viewLearn() {
     Tippe eine an und füge den Stoff ein – <b style="color:var(--txt)">jede Zeile wird ein Punkt</b>, den du abhaken kannst.</div>`;
   const soon = up.filter((x, i) => i < 3 || diffDays(t, x.date) <= 21), later = up.slice(soon.length);
   html += soon.map(examCard).join('');
+  const evs = [], seen = new Set();
+  for (let i = 0; i <= 45; i++) { const d = shift(t, i);
+    entriesFor(d).forEach(e => { if (e.k !== 'g' || e.kind !== 'school') return; const k = evKey(e.ev); if (seen.has(k)) return; seen.add(k); evs.push(schoolRow(e.ev, d)); }); }
+  if (evs.length) html += `<div class="grp">Schultermine · nächste 6 Wochen</div><div class="card" style="padding:4px 16px">${evs.join('')}</div>`;
   if (later.length) html += `<div class="grp">Später im Schuljahr · ${later.length}</div><div class="card" style="padding:4px 16px">${later.map(examRow).join('')}</div>`;
   if (past.length) {
     html += `<button class="grp" data-act="past" style="display:flex;gap:6px;align-items:center">Vergangen · ${past.length} <span style="width:16px;transform:rotate(${ui.showPast ? 90 : 0}deg)">${ic('r')}</span></button>`;
@@ -1211,7 +1214,7 @@ function viewLearn() {
 
 /* =================== Rendering =================== */
 const TABS = [['today', 'Heute', 'home'], ['cal', 'Kalender', 'cal'], ['school', 'Schule', 'school']];
-const SCHOOL_SEGS = [['tasks', 'Aufgaben'], ['exams', 'Prüfungen']];
+const SCHOOL_SEGS = [['tasks', 'Aufgaben'], ['exams', 'Prüfungen & Termine']];
 function viewSchool() {
   if (!SCHOOL_SEGS.some(([k]) => k === ui.sseg)) ui.sseg = 'tasks';
   return `<div class="seg" style="margin-bottom:14px">${SCHOOL_SEGS.map(([k, n]) => `<button class="${ui.sseg === k ? 'on' : ''}" data-act="sseg" data-s="${k}">${n}</button>`).join('')}</div>`
