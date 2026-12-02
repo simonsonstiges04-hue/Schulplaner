@@ -1,0 +1,15 @@
+{
+  "name": "schulplaner",
+  "version": "3.1.0",
+  "private": true,
+  "description": "Schulplaner – Android-App (Capacitor-Hülle um die Web-App)",
+  "scripts": {
+    "www": "rm -rf www && mkdir www && cp index.html manifest.webmanifest www/ && cp -r icons www/icons"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.5.3",
+    "@capacitor/cli": "8.5.3",
+    "@capacitor/core": "8.5.3",
+    "@capacitor/local-notifications": "8.3.1"
+  }
+}

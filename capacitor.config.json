@@ -1,0 +1,23 @@
+{
+  "appId": "at.simon.schulplaner",
+  "appName": "Schulplaner",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#000000"
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_schulplaner",
+      "iconColor": "#FFFFFF"
+    },
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

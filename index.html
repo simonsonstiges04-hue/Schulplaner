@@ -376,7 +376,8 @@ main.calfix .chip{height:30px;font-size:13px;padding:0 11px}
 <script>
 'use strict';
 const APP_URL = 'https://simonsonstiges04-hue.github.io/Schulplaner/';
-const VERSION = '3.1.0';
+const VERSION = '3.2.0';
+const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 
 /* =================== Hilfsfunktionen =================== */
 const $ = (s, el = document) => el.querySelector(s);
@@ -574,7 +575,7 @@ const ui = { tab: OLD_TABS[LS.get('sp_tab', 'today')] ? 'school' : LS.get('sp_ta
 
 const saveCfg = () => LS.set('sp_cfg', cfg);
 const saveCal = () => LS.set('sp_cal', cal);
-function commit(noSync) { data.updatedAt = Date.now(); LS.set('sp_data', data); if (!noSync) scheduleSync(); render(); redrawSheet(); }
+function commit(noSync) { data.updatedAt = Date.now(); LS.set('sp_data', data); if (!noSync) scheduleSync(); render(); redrawSheet(); nativeSoon(); }
 const connected = () => !!(cfg.url && cfg.token);
 const subjOf = id => data.subjects.find(s => s.id === id);
 const subjColor = id => (subjOf(id) || {}).color || ACC;
@@ -1032,6 +1033,9 @@ function viewToday() {
     <div><b>Google Kalender verbinden</b><div class="muted">Bis dahin siehst du Beispieltermine. Tippe hier für die Einrichtung.</div></div></button>`;
   if (installEvt && !isStandalone()) html += `<button class="card banner" data-act="install"><div style="color:var(--acc)">${ic('dl')}</div>
     <div><b>Als App installieren</b><div class="muted">Eigenes Icon, Vollbild, Updates automatisch.</div></div></button>`;
+  if (NATIVE && nState && (nState.display !== 'granted' || nState.exact !== 'granted') && !cfg.pushNag) html += `<div class="card banner"><div style="color:var(--acc)">${ic('bell')}</div>
+    <div style="flex:1"><b>Erinnerungen aktivieren</b><div class="muted">${nState.display !== 'granted' ? 'Android muss Benachrichtigungen erlauben.' : 'Erlaube „Wecker &amp; Erinnerungen“, damit sie auf die Minute genau kommen.'}</div>
+    <div class="btns" style="margin-top:10px"><button class="btn pri" style="height:40px" data-act="nativeperm">Erlauben</button><button class="btn" style="height:40px" data-act="pushnag">Später</button></div></div></div>`;
   if (connected() && pushSupported() && !cfg.push && !cfg.pushNag) html += `<div class="card banner"><div style="color:var(--acc)">${ic('bell')}</div>
     <div style="flex:1"><b>Erinnerungen aufs Handy</b><div class="muted">Damit du keine HÜ mehr vergisst – auch wenn die App zu ist.</div>
     <div class="btns" style="margin-top:10px"><button class="btn pri" style="height:40px" data-act="pushon">Aktivieren</button><button class="btn" style="height:40px" data-act="pushnag">Später</button></div></div></div>`;
@@ -1618,7 +1622,7 @@ function settingsSheet() {
   const ttRows = [1, 2, 3, 4, 5].map(wd => `<b>${WD[wd]}</b><div>${(data.tt.days[wd] || []).map(l => `<span style="--c:${subjColor(l.s)}">${esc(l.code)}</span>`).join('')}</div>`).join('');
   return sheetHead('Einstellungen') + `
   <div class="set"><h4>Google Kalender</h4>
-    <div class="f"><label>Web-App-URL (aus Apps Script)</label><input class="in" id="sUrl" value="${esc(cfg.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="f"><label>Web-App-URL oder Einrichtungs-Link</label><input class="in" id="sUrl" value="${esc(cfg.url)}" placeholder="https://script.google.com/…/exec – oder ganzen Einrichtungs-Link einfügen" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
     <div class="f"><label>Token</label><input class="in" id="sTok" value="${esc(cfg.token)}" placeholder="aus dem Protokoll von setup()" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
     ${connected() ? `<button class="btn full" style="margin-bottom:8px" data-act="refresh">${ic('refresh')} Jetzt aktualisieren</button>` : ''}
     <div class="btns"><button class="btn pri" data-act="connect">Verbinden & testen</button>${connected() ? '<button class="btn" data-act="disconnect">Trennen</button>' : ''}</div>
@@ -1636,7 +1640,7 @@ function settingsSheet() {
   </div>
   <div class="set"><h4>App</h4>
     ${installEvt && !isStandalone() ? `<button class="btn pri full" style="margin-bottom:8px" data-act="install">${ic('dl')} App installieren</button>` : ''}
-    <div class="muted small">Version ${VERSION}${isStandalone() ? ' · installiert' : ''}. Updates kommen automatisch beim Öffnen.</div>
+    <div class="muted small">Version ${VERSION}${NATIVE ? ' · Android-App' : isStandalone() ? ' · installiert' : ''}. ${NATIVE ? 'Neue Versionen kommen als APK von GitHub.' : 'Updates kommen automatisch beim Öffnen.'}</div>
   </div>
   <div class="set"><h4>Stundenplan</h4>
     <div class="trow"><div>Stundenplan anzeigen<div class="muted small">auf „Heute“ und im Kalender</div></div><button class="tgl ${data.settings.showTT ? 'on' : ''}" data-act="stgl" data-k="showTT" aria-label="Stundenplan anzeigen"></button></div>
@@ -1655,7 +1659,7 @@ function settingsSheet() {
     ${connected() ? '' : '<div class="muted small">Nach dem Verbinden erscheinen hier deine echten Kalender.</div>'}
   </div>
   <div class="set"><h4>Benachrichtigungen</h4>
-    ${pushSupported() ? `<div class="trow"><div>Erinnerungen aufs Handy<div class="muted small">${cfg.push ? 'Aktiv auf diesem Gerät' : 'Aus'}</div></div>
+    ${NATIVE ? nativeSettingsHTML() : pushSupported() ? `<div class="trow"><div>Erinnerungen aufs Handy<div class="muted small">${cfg.push ? 'Aktiv auf diesem Gerät' : 'Aus'}</div></div>
       <button class="tgl ${cfg.push ? 'on' : ''}" data-act="${cfg.push ? 'pushoff' : 'pushon'}" aria-label="Benachrichtigungen"></button></div>
       ${cfg.push ? `<button class="btn full" style="margin-bottom:6px" data-act="pushtest">${ic('bell')} Test-Benachrichtigung schicken</button>` : ''}
       <div class="status" id="pStat"></div>`
@@ -1666,7 +1670,7 @@ function settingsSheet() {
     <div class="f"><label>Abend-Übersicht (was bis morgen fällig ist)</label><select class="in" id="sDig" data-chg="sdig">
       <option value="" ${data.settings.digestHour == null ? 'selected' : ''}>Aus</option>
       ${[15, 16, 17, 18, 19, 20, 21].map(h => `<option value="${h}" ${data.settings.digestHour === h ? 'selected' : ''}>um ${h}:00</option>`).join('')}</select></div>
-    <div class="muted small">Erinnerungen kommen als normale Benachrichtigung aufs Handy, auch wenn die App zu ist (bis zu 5 Minuten Verzögerung).</div>
+    <div class="muted small">${NATIVE ? 'Erinnerungen löst Android selbst aus – pünktlich, auch wenn die App zu ist, und jede nur einmal.' : 'Erinnerungen kommen als normale Benachrichtigung aufs Handy, auch wenn die App zu ist (bis zu 5 Minuten Verzögerung).'}</div>
   </div>
   <div class="set"><h4>Fächer</h4>
     ${data.subjects.map(s => `<div class="lrow"><button class="sw" style="background:${s.color}" data-act="scolor" data-id="${s.id}" aria-label="Farbe ändern"></button>
@@ -1825,7 +1829,10 @@ const ACT = {
     try { await navigator.clipboard.writeText(s); toast('Link kopiert – nur an dich selbst schicken'); }
     catch (e) { openSheet(() => sheetHead('Einrichtungs-Link') + `<textarea class="in" style="min-height:140px" readonly>${esc(s)}</textarea>`); } },
   connect: async () => {
-    cfg.url = $('#sUrl').value.trim(); cfg.token = $('#sTok').value.trim(); const st = $('#sStat');
+    let u = $('#sUrl').value.trim(), tk = $('#sTok').value.trim(); const st = $('#sStat');
+    const lk = u.match(/#c=([A-Za-z0-9_-]+)/);   // ganzer Einrichtungs-Link eingefügt
+    if (lk) { try { const j = JSON.parse(decodeURIComponent(escape(atob(lk[1].replace(/-/g, '+').replace(/_/g, '/'))))); u = j.u || u; tk = j.t || tk; } catch (e) {} }
+    cfg.url = u; cfg.token = tk;
     if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(cfg.url)) { st.className = 'status err'; st.textContent = 'Die URL sollte mit https://script.google.com/ beginnen'; return; }
     st.className = 'status'; st.textContent = 'Verbinde …';
     try { await api({ action: 'ping' }); saveCfg(); st.className = 'status ok'; st.textContent = 'Verbunden · Lade Kalender …';
@@ -1876,7 +1883,7 @@ const kv = (() => {
 })();
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const b64uStr = str => b64u(new TextEncoder().encode(str));
-const pushSupported = () => location.protocol === 'https:' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const pushSupported = () => !NATIVE && location.protocol === 'https:' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 let e_last = '';
 function pushMsg(m, err) { const el = $('#pStat'); if (el) { el.className = 'status ' + (err ? 'err' : 'ok'); el.textContent = m; } }
 async function vapidKeys() {
@@ -1944,6 +1951,7 @@ async function notify(msg, title) {
   } catch (e) {}
 }
 function checkLocal() {
+  if (NATIVE) return;   // in der App übernimmt Android die Erinnerungen
   const n = nowStr(), t = today(); let changed = false;
   data.items.forEach(it => {
     if (!it.remindAt || it.done || it.remindAt > n || it.remindAt.slice(0, 10) < shift(t, -1)) return;
@@ -1957,6 +1965,76 @@ function checkLocal() {
   if (changed) { for (const k in cfg.notified) if (cfg.notified[k] < shift(t, -14)) delete cfg.notified[k]; saveCfg(); }
 }
 
+/* =================== Android-App: echte Erinnerungen (AlarmManager über Capacitor) =================== */
+const LN = () => (NATIVE && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications) || null;
+let nState = null, nTimer = null, nBusy = false, nAgain = false;
+const nId = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0) % 800000000 + 1000; };
+const nAt = str => { const [d, t] = str.split('T'), [y, m, da] = d.split('-').map(Number), [h, mi] = (t || '07:00').split(':').map(Number); return new Date(y, m - 1, da, h, mi, 0); };
+const nRel = (day, base) => { const n = diffDays(base, day); return n === 0 ? 'heute' : n === 1 ? 'morgen' : n === -1 ? 'gestern' : shortDay(day); };
+async function nativeCheck() {
+  const ln = LN(); if (!ln) return;
+  try {
+    const p = await ln.checkPermissions(); let exact = 'granted';
+    try { exact = (await ln.checkExactNotificationSetting()).exact_alarm; } catch (e) {}
+    nState = { display: p.display, exact };
+  } catch (e) { nState = null; }
+}
+async function nativeAsk() {
+  const ln = LN(); if (!ln) return;
+  try { await ln.requestPermissions(); } catch (e) {}
+  try { const ex = await ln.checkExactNotificationSetting(); if (ex.exact_alarm !== 'granted') await ln.changeExactNotificationSetting(); } catch (e) {}
+  await nativeCheck(); nativeSoon(); render(); redrawSheet();
+}
+function nativeSoon() { if (!LN()) return; clearTimeout(nTimer); nTimer = setTimeout(nativeResync, 700); }
+/* Alles löschen und aus den Daten neu planen: einfach und immer konsistent. Feste IDs → keine Doppelten. */
+async function nativeResync() {
+  const ln = LN(); if (!ln) return;
+  if (nBusy) { nAgain = true; return; }
+  nBusy = true;
+  try {
+    await ln.createChannel({ id: 'erinnerungen', name: 'Erinnerungen', description: 'Hausübungen und Termine', importance: 4, visibility: 1, vibration: true });
+    const pend = await ln.getPending();
+    if (pend.notifications && pend.notifications.length) await ln.cancel({ notifications: pend.notifications.map(n => ({ id: n.id })) });
+    await nativeCheck();
+    if (!nState || nState.display !== 'granted') return;
+    const now = new Date(), list = [], base = n => ({ id: n.id, title: n.title, body: n.body, channelId: 'erinnerungen', smallIcon: 'ic_stat_schulplaner', iconColor: '#FFFFFF', autoCancel: true,
+      schedule: { at: n.at, allowWhileIdle: true }, isExactNotification: nState.exact === 'granted' });
+    data.items.forEach(it => {
+      if (!it.remindAt || it.done) return;
+      const at = nAt(it.remindAt); if (at <= now) return;
+      list.push(base({ id: nId(it.id + '|' + it.remindAt), at,
+        title: subjName(it.subject) || (it.type === 'event' ? 'Termin' : 'Hausübung'),
+        body: `${it.title} · ${it.type === 'event' ? '' : 'fällig '}${nRel(it.due, ymd(at))}${it.time ? ', ' + it.time : ''}` }));
+    });
+    const dh = data.settings.digestHour;
+    if (dh != null && dh !== '') for (let k = 0; k < 7; k++) {
+      const day = shift(today(), k), at = nAt(day + 'T' + pad(dh) + ':00'); if (at <= now) continue;
+      const tm = shift(day, 1), due = data.items.filter(i => !i.done && i.type !== 'event' && i.due && i.due <= tm), ex = data.exams.filter(x => x.date > day && x.date <= shift(day, 3));
+      if (!due.length && !ex.length) continue;
+      const lines = due.map(i => (subjName(i.subject) ? subjName(i.subject) + ': ' : '') + i.title).concat(ex.map(x => x.title + ' ' + nRel(x.date, day)));
+      list.push(base({ id: 900000001 + k, at, title: due.length ? `Bis morgen: ${due.length} HÜ offen` : 'Prüfung bald', body: lines.slice(0, 5).join(' · ') }));
+    }
+    list.sort((a, b) => a.schedule.at - b.schedule.at);
+    if (list.length) await ln.schedule({ notifications: list.slice(0, 400) });
+  } catch (e) { try { console.error(e); } catch (x) {} }
+  finally { nBusy = false; if (nAgain) { nAgain = false; nativeSoon(); } }
+}
+function nativeSettingsHTML() {
+  const st = !nState ? 'Status wird geprüft …' : nState.display !== 'granted' ? 'Blockiert – bitte erlauben' : nState.exact !== 'granted' ? 'Aktiv, aber ohne „Wecker & Erinnerungen“ nicht minutengenau' : 'Aktiv · pünktlich auf die Minute';
+  const ok = nState && nState.display === 'granted' && nState.exact === 'granted';
+  return `<div class="trow"><div>Erinnerungen<div class="muted small">${st}</div></div>${ok ? '' : '<button class="btn pri" style="height:38px" data-act="nativeperm">Erlauben</button>'}</div>
+    <button class="btn full" style="margin-bottom:12px" data-act="nativetest">${ic('bell')} Test in 10 Sekunden</button>`;
+}
+ACT.nativeperm = () => nativeAsk();
+ACT.nativetest = async () => {
+  const ln = LN(); if (!ln) return;
+  await nativeCheck(); if (!nState || nState.display !== 'granted') { await nativeAsk(); return; }
+  try { await ln.createChannel({ id: 'erinnerungen', name: 'Erinnerungen', description: 'Hausübungen und Termine', importance: 4, visibility: 1, vibration: true });
+    await ln.schedule({ notifications: [{ id: 999999999, title: 'Hausübung', body: 'Test · so sieht eine Erinnerung aus', channelId: 'erinnerungen', smallIcon: 'ic_stat_schulplaner', iconColor: '#FFFFFF', autoCancel: true,
+      schedule: { at: new Date(Date.now() + 10000), allowWhileIdle: true }, isExactNotification: nState.exact === 'granted' }] });
+    toast('Test kommt in 10 Sekunden – App ruhig schließen'); } catch (e) { toast('Fehler: ' + (e.message || e)); }
+};
+
 /* =================== Start =================== */
 $('#setBtn').insertAdjacentHTML('afterbegin', ic('gear'));
 $('#searchBtn').innerHTML = ic('search');
@@ -1967,19 +2045,20 @@ window.addEventListener('resize', () => { if (document.body.classList.contains('
 try { render(); } catch (e) { console.error(e); }
 if (window.__linked) toast('Verbunden · Lade deinen Kalender …');
 if (new URLSearchParams(location.search).has('neu')) { try { history.replaceState(null, '', location.pathname); } catch (e) {} setTimeout(() => editItem(null), 300); }
-if (connected()) fullSync(false).then(refreshPush);
+if (NATIVE) nativeCheck().then(() => { render(); nativeSoon(); });
+if (connected()) fullSync(false).then(() => { refreshPush(); nativeSoon(); });
 setInterval(checkLocal, 30e3); setTimeout(checkLocal, 1500);
 setInterval(() => { if (document.visibilityState === 'visible' && ui.tab === 'today' && !sheetOpen) render(); }, 60e3);
 let lastDay = today();
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   if (today() !== lastDay) { lastDay = today(); ui.sel = today(); ui.month = today().slice(0, 7); ui.week = null; }
-  render(); checkLocal();
+  render(); checkLocal(); if (NATIVE) nativeCheck().then(() => { render(); nativeSoon(); });
   if (connected() && Date.now() - (cfg.lastSync || 0) > 5 * 60e3) fullSync(false);
 });
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; render(); });
 window.addEventListener('appinstalled', () => { installEvt = null; toast('App installiert'); render(); });
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+if (!NATIVE && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const hadCtrl = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').catch(() => {});
   let reloaded = false;
