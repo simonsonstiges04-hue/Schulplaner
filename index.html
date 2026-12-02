@@ -305,10 +305,10 @@ code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px;font-siz
 .row.just .me::after{content:"Nochmal tippen = rückgängig";color:var(--acc);font-size:12px}
 .row.gone{animation:rowout .38s ease-in forwards}
 @keyframes rowout{to{opacity:0;transform:translateX(30px)}}
-#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:30;max-width:calc(100% - 32px);
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-300%);opacity:0;visibility:hidden;pointer-events:none;z-index:30;max-width:calc(100% - 32px);
   padding:12px 18px;border-radius:18px;background:rgba(40,40,48,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-  border:1px solid rgba(255,255,255,.12);font-size:14px;transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:0 10px 30px rgba(0,0,0,.5)}
-#toast.show{transform:translate(-50%,0)}
+  border:1px solid rgba(255,255,255,.12);font-size:14px;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility 0s .3s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility 0s}
 /* Startseite: Abschnitte */
 .sec{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:700;margin:6px 4px 10px;letter-spacing:-.01em}
 .sec svg{width:20px;height:20px;color:var(--mut)}
@@ -377,7 +377,7 @@ main.calfix .chip{height:30px;font-size:13px;padding:0 11px}
 <script>
 'use strict';
 const APP_URL = 'https://simonsonstiges04-hue.github.io/Schulplaner/';
-const VERSION = '3.2.1';
+const VERSION = '3.2.2';
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 
 /* =================== Hilfsfunktionen =================== */
